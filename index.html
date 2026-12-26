@@ -41,7 +41,8 @@ let camX = 0, camY = 0, viewW = 720, viewH = VIEW_H;
 
 // ---- Thông số cảm giác điều khiển (chỉnh ở đây) ----
 const SPEED = 230, ACC_GROUND = 3000, ACC_AIR = 2200;
-const G = 2000, JUMP = 660, FALL_MAX = 900, JUMP_CUT = 2.2;
+let JUMP = 660;
+const G = 2000, FALL_MAX = 900, JUMP_CUT = 2.2;
 const DASH_SPEED = 620, DASH_CD = .22;
 let DASH_TIME = .15, WALL_SLIDE = 110, MANA_MAX = 100, MANA_DASH = 35, MANA_REGEN = 6, HP_MAX = 5, FLASK_COST = 15, FLASK_TAP = 7, SPLASH_R = 52;   // cây kỹ năng đổi các số này, xem applySkills()
 // Mực (mana): hết lượt lướt thì Q tốn mực để lướt thêm
@@ -5157,7 +5158,7 @@ const inp = {left:false,right:false,jump:false,throw:false};
 
 // ===== MENU TẠM DỪNG (Esc): tiếp tục, âm lượng, rung, toàn màn hình, sổ tay, thành tựu, về màn hình chính =====
 let pauseOpen = false, pauseSel = 0, pauseRects = [];
-const PAUSE_ITEMS = ['resume', 'tree', 'mus', 'sfx', 'shake', 'full', 'help', 'ach', 'restart', 'title'];
+const PAUSE_ITEMS = ['resume', 'tree', 'hub', 'diff', 'mus', 'sfx', 'shake', 'full', 'help', 'ach', 'restart', 'title'];
 function openPause(){ if (state!=='play' || pauseOpen) return; pauseOpen = true; pauseSel = 0; for (const k in inp) inp[k] = false; SFX.play('page'); }
 function closePause(){ pauseOpen = false; SFX.play('page'); }
 function pauseLabel(k){ const bar = v=>'▮'.repeat(Math.round(v*10)) + '▯'.repeat(10 - Math.round(v*10)) + ' ' + Math.round(v*100) + '%';
@@ -5205,7 +5206,7 @@ let jumpBuf=0, dashBuf=0, actPress=false, transTo=null;
 // ===== TAY CẦM (Gamepad API, bố cục chuẩn Xbox/PS): mỗi nút được dịch thành phím bàn phím tương ứng → dùng chung toàn bộ logic, menu =====
 const PAD = {on:false, prev:{}, name:'', rep:{}, toastT:0};
 function padKey(code, down){ dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, key:code, bubbles:true})); }
-function overlayOpen(){ return pauseOpen || treeOpen || helpOpen || achOpen || devMenu || bestiary || reading; }
+function overlayOpen(){ return (state==='play' && hubBusy()) || pauseOpen || treeOpen || helpOpen || achOpen || devMenu || bestiary || reading; }
 function pollPad(dt){
   const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null; for (const g of pads) if (g && g.connected){ gp = g; break; }
   if (!gp){ if (PAD.on){ PAD.on = false; for (const c in PAD.prev) if (PAD.prev[c]) padKey(c, false); PAD.prev = {}; } return; }
@@ -5216,7 +5217,7 @@ function pollPad(dt){
   set('ArrowLeft', B(14) || ax < -.45); set('ArrowRight', B(15) || ax > .45);
   set('ArrowDown', B(13) || ay > .6); if (menu || state!=='play') set('ArrowUp', B(12) || ay < -.6);
   const ry = gp.axes[3] || 0;
-  if (menu){ if (treeOpen) set('KeyR', B(2)); set('Enter', B(0)); set('Escape', B(1) || B(9)); }
+  if (menu){ if (treeOpen || hubBusy()) set('KeyR', B(2)); if (HUB.open){ set('BracketLeft', B(4)); set('BracketRight', B(5)); } set('Enter', B(0)); set('Escape', B(1) || B(9)); }
   else {
     set('Space', B(0) || (state==='play' && B(12)));   // A / ↑ dpad: nhảy
     set('KeyQ', B(1) || B(5));                         // B / RB: lướt
@@ -5225,7 +5226,7 @@ function pollPad(dt){
     set('KeyX', B(4));                                 // LB: đổi lọ
     set('KeyV', B(6));                                 // LT: kính lúp
     set('Escape', B(9));                               // Start: tạm dừng
-    set('KeyH', B(8));                                 // Back/Select: sổ hướng dẫn
+    set('Tab', B(8));                                  // Back/Select: sổ tay
     set('KeyC', B(10));                                // L3: thước kẻ
     set('KeyG', ry < -.6); set('KeyB', ry > .6);        // cần phải: lên = Bùng Cháy, xuống = 3 Giờ 10
     set('KeyT', B(11));                                // R3: thành tựu
@@ -5240,7 +5241,7 @@ function rumble(dur, strong, weak){ try { const a = PAD.gp && PAD.gp.vibrationAc
 function drawPadToast(){
   if (PAD.toastT <= 0) return; PAD.toastT -= 1/60; const a = clamp(Math.min(PAD.toastT, 1), 0, 1), w = Math.min(560, innerWidth - 30), x = (innerWidth - w)/2, y = innerHeight - 96;
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = INK; ctx.fillRect(x, y, w, 70); ctx.fillStyle = PAPER; ctx.textAlign = 'center'; ctx.font = `700 14px ${FONT}`; ctx.fillText('🎮 Đã kết nối tay cầm', innerWidth/2, y + 22);
-  ctx.font = `400 11px ${FONT}`; ctx.fillText('A nhảy · B/RB lướt · X/RT ném lọ · Y tương tác · LB đổi lọ · LT kính lúp', innerWidth/2, y + 42); ctx.fillText('Start tạm dừng · Back sổ hướng dẫn · R3 thành tựu · L3 thước kẻ · cần phải ↑↓ chiêu', innerWidth/2, y + 58); ctx.restore();
+  ctx.font = `400 11px ${FONT}`; ctx.fillText('A nhảy · B/RB lướt · X/RT ném lọ · Y tương tác · LB đổi lọ · LT kính lúp', innerWidth/2, y + 42); ctx.fillText('Start tạm dừng · Back sổ tay · R3 thành tựu · L3 thước kẻ · cần phải ↑↓ chiêu', innerWidth/2, y + 58); ctx.restore();
 }
 addEventListener('gamepadconnected', ()=>{ PAD.toastT = 4; });
 const KEYMAP = {KeyV:'lens', ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',KeyZ:'jump',KeyC:'jump',KeyF:'throw',KeyJ:'throw',KeyE:'act'};
@@ -5255,7 +5256,7 @@ function trigger(kind){
   if (kind==='act') actPress=true;
 }
 addEventListener('keydown', e=>{
-  SFX.init();
+  SFX.init(); if (hubKeys(e)) return;
   if (bestiary){ if (['Escape','Enter','Space','KeyE','KeyP'].includes(e.code)){ bestiary = null; e.preventDefault(); } return; }
   if (e.code==='KeyP' && !e.repeat){ devTap(); return; }
   if (devMenu){ e.preventDefault(); if (!e.repeat || e.code.startsWith('Arrow')) devKey(e); return; }
@@ -5302,7 +5303,7 @@ const ptrs = new Map();
 function hitBtn(x,y){ for (const b of BTN()) if (Math.hypot(x-b.x,y-b.y)<42) return b.id; return null; }
 function syncTouch(){ inp.lens=false; inp.left=inp.right=false; inp.throw=false; inp.down=false; inp.act=false; let j=false; for (const id of ptrs.values()){ if(id==='left')inp.left=true; if(id==='lens')inp.lens=true; if(id==='right')inp.right=true; if(id==='down')inp.down=true; if(id==='act')inp.act=true; if(id==='jump')j=true; if(id==='throw')inp.throw=true; } inp.jump=j; }
 cv.addEventListener('pointerdown', e=>{
-  SFX.init();
+  SFX.init(); if (hubPointer(e)) return;
   if (bestiary){ bestiary = null; return; }
   if (devMenu){ devClick(e.clientX, e.clientY); return; }
   if (pauseOpen){ pauseClick(e.clientX, e.clientY); return; }
@@ -9460,7 +9461,7 @@ function drawHelp(){
   const L = LEVELS[lvl]; ctx.textAlign='left'; ctx.font=`700 12px ${FONT}`; ctx.fillText('MỤC TIÊU', x+20, y+60);
   ctx.font=`400 13px ${FONT}`; const goal = wrapText(`Đi theo mũi tên ở mép màn hình, qua cửa là sang nơi kế tiếp. Gợi ý lúc này: ${L.hints[curSeg]}`, w-40); goal.forEach((l,i)=>ctx.fillText(l, x+20, y+78+i*17));
   const two = w > 640, cw = two ? (w-60)/2 : w-40, top = y + 90 + goal.length*17;
-  const controls = [[['←','→'],'Đi (A / D)'],[['↑','Space'],'Nhảy · giữ lâu nhảy cao · nhảy vào tường để bám'],[['Q'],'Lướt · trên không: lần đầu miễn phí, sau đó tốn 35 mực'],[['↓'],'Cúi chui chỗ thấp · rơi khỏi kệ · ↓ + Q trượt (tốn mực)'],[['E'],'Gạt cần, van, thắp đèn · GIỮ E xoay gương'],[['F','X'],'Chương chiến đấu: ném lọ · đổi lọ. Số lọ có hạn (×n dưới mỗi lọ)'],[['V'],'Kính Lúp Số: giữ để soi ô số (khi đã có)'],[['C'],'Thước Kẻ Phấn: kẻ ván 3 ô (khi đã có)'],[['R'],'Làm lại từ đầu nơi này'],[['N'],'Đóng / mở sổ tay khoa học'],[['K'],'Cây kỹ năng · G và B: hai chiêu khi đã thắp'],[['T'],'Xem thành tựu & hành trình'],[['M'],'Tắt / bật tiếng'],[['Esc'],'Tạm dừng · bỏ qua cảnh phim'],[['🎮'],'Tay cầm: A nhảy · B lướt · X ném · Y tương tác · LB đổi lọ · Start tạm dừng']];
+  const controls = [[['←','→'],'Đi (A / D)'],[['↑','Space'],'Nhảy · giữ lâu nhảy cao · nhảy vào tường để bám'],[['Q'],'Lướt · trên không: lần đầu miễn phí, sau đó tốn 35 mực'],[['↓'],'Cúi chui chỗ thấp · rơi khỏi kệ · ↓ + Q trượt (tốn mực)'],[['E'],'Gạt cần, van, thắp đèn · GIỮ E xoay gương'],[['F','X'],'Chương chiến đấu: ném lọ · đổi lọ. Số lọ có hạn (×n dưới mỗi lọ)'],[['V'],'Kính Lúp Số: giữ để soi ô số (khi đã có)'],[['C'],'Thước Kẻ Phấn: kẻ ván 3 ô (khi đã có)'],[['R'],'Làm lại từ đầu nơi này'],[['N'],'Đóng / mở sổ tay khoa học'],[['Tab'],'Sổ tay: bản đồ, bùa, trang phục, thử thách'],[['K'],'Cây kỹ năng · G và B: hai chiêu khi đã thắp'],[['T'],'Xem thành tựu & hành trình'],[['M'],'Tắt / bật tiếng'],[['Esc'],'Tạm dừng · bỏ qua cảnh phim'],[['🎮'],'Tay cầm: A nhảy · B lướt · X ném · Y tương tác · LB đổi lọ · Start tạm dừng']];
   const mech = [['MỰC','Thanh góc trái. Lướt thêm, trượt, đẩy thùng đều tốn mực. Đứng trên đất để hồi.'],['ĐIỂM LƯU','Tự lưu dọc đường. Chết sẽ quay lại đây, máu hồi đầy.'],['HẠT SÁNG','Chạm giữa không trung: thêm 1 nhảy + 1 lướt.'],['GIỌT MỰC','Hồi 30 mực.'],['LÒ XO','Rơi càng cao, bật càng cao.'],['THÙNG','Đi vào để đẩy. Thùng gỗ xốp nổi trên nước.'],['CẦN GẠT','Đóng/mở các khối có vạch. Camera chỉ chỗ thay đổi.'],['GƯƠNG','Góc tới = góc phản xạ. Chiếu tia sáng vào cảm biến tròn.'],['GIÓ / DÂY ĐU','Gió đẩy theo mũi tên. Dây đu: lấy đà rồi buông.']];
   let cy = top + 14; ctx.font=`700 12px ${FONT}`; ctx.fillText('ĐIỀU KHIỂN', x+20, cy); cy += 22;
   for (const [ks, d] of controls){ let kx = x+20; for (const k of ks) kx += keycap(kx, cy, k) + 5; ctx.font=`400 12px ${FONT}`; ctx.fillStyle=INK; ctx.textAlign='left'; const ls = wrapText(d, cw - (kx-x-20) - 8); ls.forEach((l,i)=>ctx.fillText(l, kx+6, cy+4+i*14)); cy += Math.max(30, ls.length*14+16); }
@@ -9575,7 +9576,7 @@ function drawGame(){
       titleNewBtn = {x:bx2, y:by2, w:bw, h:bh}; ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.strokeRect(bx2, by2, bw, bh);
       text('N: chơi mới', cx, by2+18, 12, 400);
     } else { titleNewBtn = null;
-      text(Math.floor(clock*2)%2 ? (state==='title' ? 'nhấn Enter hoặc chạm để vào' : 'nhấn Enter hoặc chạm để chơi lại') : '', cx, Math.min(innerHeight-16, cy+h/2+34), 14, 600); }
+      text(Math.floor(clock*2)%2 ? (state==='title' ? 'nhấn Enter hoặc chạm để vào' : `Enter / chạm: Bấc Số ${214+META.cyc} tỉnh dậy · giữ kỹ năng, quái đông và nhanh hơn`) : '', cx, Math.min(innerHeight-16, cy+h/2+34), 14, 600); }
     return;
   }
 
@@ -10250,10 +10251,10 @@ function skOpen(k){ const q = SK[k].need; return !q.length || q.some(has); }
 function skReady(){ const f = emberFree(); return SK_IDS.some(k=>!has(k) && skOpen(k) && SK[k].cost <= f); }
 function applySkills(){
   const hp0 = HP_MAX, m0 = MANA_MAX;
-  FLASK_COST = has('l1') ? 10 : 15; FLASK_TAP = has('l1') ? 5 : 7; SPLASH_R = has('l2a') ? 73 : 52;
+  const X = extras(); FLASK_COST = Math.max(3, (has('l1') ? 10 : 15) - X.cost); FLASK_TAP = Math.max(2, (has('l1') ? 5 : 7) - X.cost*.5); SPLASH_R = (has('l2a') ? 73 : 52) + X.spl; JUMP = 660*X.jump;
   MANA_DASH = has('k1') ? 26 : 35; WALL_SLIDE = has('k2a') ? 40 : 110; DASH_TIME = has('k2b') ? .19 : .15;
-  HP_MAX = has('t1') ? 6 : 5; MANA_MAX = has('t2a') ? 130 : 100; MANA_REGEN = has('t2b') ? 10.2 : 6;
-  if (player){ if (HP_MAX > hp0 && player.hp > 0) player.hp++; player.hp = Math.min(player.hp, HP_MAX); }
+  HP_MAX = Math.max(1, (has('t1') ? 6 : 5) + X.hp); MANA_MAX = (has('t2a') ? 130 : 100) + X.mana; MANA_REGEN = (has('t2b') ? 10.2 : 6) + X.reg;
+  if (player){ if (HP_MAX > hp0 && player.hp > 0) player.hp += HP_MAX - hp0; player.hp = Math.min(player.hp, HP_MAX); }
   if (MANA_MAX > m0) mana += MANA_MAX - m0; mana = Math.min(mana, MANA_MAX); manaShow = Math.min(manaShow, MANA_MAX);
   if (!has('k4')) slowT = 0;
 }
@@ -10357,7 +10358,7 @@ function drawSkillHUD(){
   ctx.lineWidth = 1.6; line(x, y+6, x-5.5, y-1); line(x, y+6, x+5.5, y-1); line(x-5.5, y-1, x, y-7); line(x+5.5, y-1, x, y-7); for (const [a,b] of [[0,6],[-5.5,-.5],[5.5,-.5],[0,-7]]){ ctx.fillStyle = b < -5 ? PAPER : INK; ctx.beginPath(); ctx.arc(x+a, y+b, 2.6, 0, 7); ctx.fill(); ctx.stroke(); } ctx.fillStyle = INK;
   ctx.font = `700 7px ${FONT}`; ctx.fillText('K', x+12, y+13);
   if (f > 0){ ctx.fillStyle = PAL ? '#c3361a' : INK; ctx.beginPath(); ctx.arc(x+10, y-10, 7.5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 9px ${FONT}`; ctx.fillText(f, x+10, y-6.8); }
-  let sx = x+36; for (const [k, key, cd, max, cost] of [['l4','G',novaCd,NOVA_CD,NOVA_COST],['k4','B',slowCd,SLOW_CD,SLOW_COST]]){ if (!has(k)) continue; const ok = cd <= 0 && mana >= cost;
+  let sx = x+70; for (const [k, key, cd, max, cost] of [['l4','G',novaCd,NOVA_CD,NOVA_COST],['k4','B',slowCd,SLOW_CD,SLOW_COST]]){ if (!has(k)) continue; const ok = cd <= 0 && mana >= cost;
     ctx.globalAlpha = 1; ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx, y, 14, 0, 7); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.globalAlpha = ok ? 1 : .4; ctx.translate(sx, y); ctx.scale(.62, .62); skIcon(k, INK); ctx.restore();
     if (cd > 0){ ctx.globalAlpha = .35; ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(sx, y); ctx.arc(sx, y, 14, -Math.PI/2, -Math.PI/2 + cd/max*Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }
@@ -10511,7 +10512,6 @@ function drawTree(){
   if (!small && by-y > 50){ ctx.textAlign = 'left'; ctx.fillStyle = dim; ctx.font = `400 12px ${FONT}`; let hy = by-30; for (const l of ['Tàn lửa: tới nơi mới +1, hạ boss +3,','mỗi hạc giấy +1.']){ ctx.fillText(l,px+pad,hy); hy += 17; } }
   ctx.restore(); } finally { PAL = pal0; }
 }
-applySkills();
 
 // ===== MÀU CHO PHIM TRUYỆN =====
 // Mỗi phim trường một bảng [tối, giữa, sáng]; nền là dải màu, nét vẽ là mực đậm cùng tông, từng vật có màu riêng.
@@ -10576,7 +10576,7 @@ function placeOf(i){ const c = (STORY.chapters[i]||[]).find(isCard) || (i===0 ? 
   return {big:first, top: first ? `Chương ${chOf(i)}` : '', title: i===0 ? CHAPTER.title : m ? m[2] : L.name, line:ln, t:0}; }
 function arrive(){ PLACE = placeOf(lvl); saveGame(); if (gainNote && PLACE){ PLACE.gain = `+${gainNote} tàn lửa`; gainNote = 0; } }
 { const o = startStory; startStory = (panels, done) => { const q = panels.filter(P=>!isCard(P)), end = () => { done(); fadeIn = 1; }; if (!q.length){ end(); return; } o(q, end); }; }
-const panOk = i => i < LEVELS.length && !LEVELS[i].secret && !(STORY.chapters[i]||[]).some(P=>!isCard(P));
+let panOk = i => i < LEVELS.length && !LEVELS[i].secret && !(STORY.chapters[i]||[]).some(P=>!isCard(P));
 function leaveRoom(L){ recordRoom(); gainNote += skillClear(L); SFX.play('exit'); for (const k of ['slide','push','wind','steam','belt','gale']) SFX.loop(k,0);
   if (panOk(lvl+1)){ const d = (tiles.E||[])[0]; PAN = {t:0, wait:0, snap:null, go:false, dir:d && d.x < GW*.4 ? -1 : 1, vx:Math.abs(player.vx), mana}; return true; } return false; }
 let panCv = null, panTmp = null;
@@ -10596,6 +10596,207 @@ function drawPlace(){ const q = PLACE; if (!q || state!=='play' || PAN || bossCS
   ctx.fillStyle = PAL ? PAL.pageInk : '#fff'; let yy = y - h/2 + fs*.8; if (q.top){ ctx.font = `700 15px ${FONT}`; ctx.fillStyle = PAL ? PAL.hue.gold : '#fff'; ctx.fillText(q.top, W/2, yy-fs*.4); yy += fs*.6; ctx.fillStyle = PAL ? PAL.pageInk : '#fff'; }
   ctx.font = `400 ${fs}px ${HAND}`; ctx.fillText(q.title, W/2, yy); const r = Math.min(1, q.t/1.2)*Math.min(130, W*.2); ctx.strokeStyle = PAL ? PAL.hue.gold : '#fff'; ctx.lineWidth = 2; line(W/2-r, yy+fs*.35, W/2+r, yy+fs*.35); ctx.font = `400 ${lw}px ${HAND}`; ls.forEach((l,i)=>ctx.fillText(l, W/2, yy+fs*.35+lw*1.5+i*lw*1.3)); if (q.gain){ ctx.fillStyle = PAL ? PAL.hue.gold : '#fff'; ctx.font = `700 13px ${FONT}`; ctx.fillText(q.gain, W/2, yy+fs*.35+lw*1.5+ls.length*lw*1.3+4); } ctx.restore(); }
 { const o = draw; draw = () => { o(); ctx.setTransform(DPR,0,0,DPR,0,0); drawPlace(); if (fadeIn > 0 && state!=='story'){ ctx.globalAlpha = fadeIn; ctx.fillStyle = '#0a0712'; ctx.fillRect(0,0,innerWidth,innerHeight); ctx.globalAlpha = 1; } }; }
+
+// ===== SỔ TAY (Tab): bản đồ, bùa, trang phục, quái vật, thử thách =====
+// META sống qua mọi lượt chơi (khác bản lưu cốt truyện). MODE = đang ở trong một thử thách: không ghi vào bản lưu.
+const META_KEY = 'phongkin_meta_v1', GHOST_KEY = 'phongkin_ghost_v1';
+const META = Object.assign({done:[], charms:[], worn:[], outfit:'goc', outfits:['goc'], kills:{}, total:0, falls:0, crane:0, page:0, diff:1, cyc:0, race:{}, bossT:{}, rush:0, pit:0}, (()=>{ try { return JSON.parse(localStorage.getItem(META_KEY)||'{}'); } catch(e){ return {}; } })());
+let ghostsDB = {}; try { ghostsDB = JSON.parse(localStorage.getItem(GHOST_KEY)||'{}'); } catch(e){}
+let metaDirty = false, metaT = 0; const saveMeta = () => { metaDirty = false; try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch(e){} };
+let MODE = null, RUN = null, PICK = null, farLvl = 0;
+const BOSSES = ['Ngai Vua Mực','Lõi Nhiệt Động','Ngai Nhân Sư','Đỉnh Tháp','Ngai Nấm Mực'], BOSS_NAME = {'Ngai Vua Mực':'Vua Mực','Lõi Nhiệt Động':'Lõi Nhiệt Động','Ngai Nhân Sư':'Nhân Sư Hình Số','Đỉnh Tháp':'Máy Vẽ Đồ Thị','Ngai Nấm Mực':'Nấm Mực Mẹ'};
+const did = n => META.done.includes(n), bossDone = () => BOSSES.filter(did).length, worn = k => META.worn.includes(k), slots = () => bossDone() >= 3 ? 3 : 2, idxOf = n => LEVELS.findIndex(L=>L.name===n);
+const DIFFS = ['Nhẹ nhàng','Thường','Ác mộng'], fmtT = s => `${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
+
+LEVELS.push({name:'Hố Vô Tận', theme:'fallen', combat:true, side:true, arena:true, hints:['Quái tới theo từng đợt, càng lúc càng đông. Rơi từ kệ cao xuống mới phá được rùa sắt.'], pages:[], talks:[], secrets:[], decor:[], map:[
+ '##################################','#................................#','#................................#','#................................#','#................................#','#.............______.............#','#................................#','#.....____..............____.....#','#................................#','#................................#','#..____.......______.......____..#','#................................#','#..n...........P..............n..#','##################################','##################################']});
+SCN['Hố Vô Tận'] = [['#1a0a2e','#5a1f5e','#e0604a'],'ruins','ember',{danger:'#ffe0a8'}];
+
+// ---- bùa ----
+const CHARM = {
+  nam:{name:'Nam Châm Mực', col:'#5ab8f0', desc:'Mực và dầu rơi quanh Bấc tự bay về phía cậu.', how:'Qua Xưởng Đồng Hồ', ok:()=>did('Xưởng Đồng Hồ')},
+  mat:{name:'Mắt Quạ', col:'#a58aff', desc:'Một mũi tên mờ chỉ tới trang nhật ký hoặc hạc giấy gần nhất còn sót.', how:'Nhặt 3 hạc giấy', ok:()=>META.crane>=3},
+  loxo:{name:'Đế Lò Xo', col:'#f0a050', desc:'Nhảy cao hơn 12%.', how:'Qua Phòng thí nghiệm', ok:()=>did('Phòng thí nghiệm')},
+  cua:{name:'Răng Cưa', col:'#ff5a60', desc:'Lướt trúng quái gây thêm 1 sát thương. Không xuyên được giáp.', how:'Hạ 25 quái', ok:()=>META.total>=25},
+  tim:{name:'Mảnh Tim Mực', col:'#ff4a9a', desc:'Cứ hạ 4 quái, Bấc hồi 1 máu.', how:'Hạ Vua Mực', ok:()=>did('Ngai Vua Mực')},
+  long:{name:'Lông Quạ', col:'#8a6bff', desc:'Giữ nhảy khi đang rơi để lượn chậm xuống.', how:'Qua Mái Nhà', ok:()=>did('Mái Nhà')},
+  kinh:{name:'Kính Nứt', col:'#9af0e0', desc:'Mực hồi cả khi ở trên không và nhanh gấp rưỡi. Đổi lại, mất 2 máu tối đa.', how:'Qua Phố Chợ', ok:()=>did('Phố Chợ')},
+  dong:{name:'Kim 3 Giờ 10', col:'#ffd06a', desc:'Hạ một quái, hai chiêu G và B hồi nhanh thêm 2,5 giây.', how:'Hạ Lõi Nhiệt Động', ok:()=>did('Lõi Nhiệt Động')},
+  da:{name:'Vỏ Đá Vôi', col:'#e6dabc', desc:'Đứng yên 1,5 giây để mọc một lớp vỏ đỡ 1 đòn. Mỗi 15 giây một lần.', how:'Hạ Nhân Sư', ok:()=>did('Ngai Nhân Sư')},
+  bao:{name:'Túi Bào Tử', col:'#a8d86a', desc:'Quái chết phát nổ, gây 1 sát thương cho quái đứng gần.', how:'Hạ Nấm Mực Mẹ', ok:()=>did('Ngai Nấm Mực')}};
+// ---- trang phục: [lửa ×4], khăn, khăn sáng ----
+const OUTFIT = {
+  goc:{name:'Ngọn Bấc', how:'Có sẵn', ok:()=>true, note:'Đổi hình theo cốt truyện.'},
+  xanh:{name:'Lửa Đáy Hồ', f:['#1a5ad0','#36b0f0','#a8f0ff','#ffffff'], s:['#2a7ae0','#9ad8ff'], how:'Nhặt 10 hạc giấy', ok:()=>META.crane>=10, note:'Cháy được cả dưới nước.'},
+  reu:{name:'Lửa Rêu', f:['#2a7a2a','#7ac83a','#d8f58a','#ffffe0'], s:['#3f9a4a','#b4e88a'], how:'Hạ 100 quái', ok:()=>META.total>=100, note:'Mùi đất ẩm và lá mục.'},
+  tro:{name:'Tro Trắng', f:['#8a8494','#c8c4d0','#f0eef4','#ffffff'], s:['#d8d4de','#ffffff'], how:'Ngã 30 lần', ok:()=>META.falls>=30, note:'Dành cho kẻ không chịu tắt.'},
+  dao:{name:'Lửa Hoa Đào', f:['#e03a7a','#ff8ab0','#ffd0e0','#ffffff'], s:['#ff7aa8','#ffd0e0'], how:'Nhặt 20 trang nhật ký', ok:()=>META.page>=20, note:'Hạ từng thích màu này.'},
+  vang:{name:'Lửa Vàng', f:['#c87a10','#ffc030','#ffee9a','#ffffff'], s:['#f0b020','#fff0a8'], how:'Hạ đủ 5 boss', ok:()=>bossDone()>=5, note:'Năm ngai vàng, một sợi bấc.'},
+  dem:{name:'Lửa Đêm', f:['#1a0a30','#5a2ac0','#c04bff','#ffd8ff'], s:['#2a1450','#a56bff'], how:'Trụ 10 đợt ở Hố Vô Tận', ok:()=>META.pit>=10, note:'Bóng tối cũng biết sợ.'}};
+let outfitNow = null; const outfit = () => OUTFIT[outfitNow || META.outfit] || OUTFIT.goc;
+{ const o = hc; hc = c => { const q = outfit(); if (q.s && !HFLAT){ if (c==='#ff3340' || c==='#4a22a0' || c==='#5a28b8') c = q.s[0]; else if (c==='#ff8a86' || c==='#9a5cff') c = q.s[1]; else if (c==='#8a3a4c' || c==='#2c2148') c = mixc(q.s[0],'#1a1424',.6); else if (c==='#a8586a' || c==='#43376a') c = mixc(q.s[1],'#1a1424',.55); } return o(c); }; }
+{ const o = drawHero; drawHero = (p,op) => { const q = outfit(); if (!q.f) return o(p,op); const ev = heroStage(), k = FLAME[ev]; FLAME[ev] = q.f; try { o(p,op); } finally { FLAME[ev] = k; } }; }
+
+// cộng dồn: bùa + độ khó + phước trong Hố Vô Tận (applySkills gọi tới)
+function extras(){ const R = RUN || {}; return {hp:(worn('kinh') ? -2 : 0) + (META.diff===0 ? 2 : 0) + (R.hp||0), mana:R.mana||0, reg:R.reg||0, cost:R.cost||0, spl:R.spl||0, jump:worn('loxo') ? 1.06 : 1}; }
+
+function noteGet(t){ if (player && state==='play') popups.push({x:player.x+11, y:player.y-52-popups.filter(u=>u.get).length*26, text:t, life:3.4, big:true, get:true}); SFX.play('fanfare'); }
+function checkUnlocks(quiet){ for (const n of cleared) if (!did(n)){ META.done.push(n); metaDirty = true; }
+  if (!MODE){ META.crane = Math.max(META.crane, gotSecrets.size); META.page = Math.max(META.page, gotPages.size); }
+  for (const k in CHARM) if (!META.charms.includes(k) && CHARM[k].ok()){ META.charms.push(k); metaDirty = true; if (!quiet) noteGet('Nhận bùa: ' + CHARM[k].name); }
+  for (const k in OUTFIT) if (!META.outfits.includes(k) && OUTFIT[k].ok()){ META.outfits.push(k); metaDirty = true; if (!quiet) noteGet('Trang phục mới: ' + OUTFIT[k].name); }
+  if (!quiet && META.charms.length && !META.worn.length) showTip('hub', touchUI ? [] : ['Tab'], touchUI ? 'Bạn có bùa mới! Chạm biểu tượng cuốn sổ ở hàng nút trên cùng để đeo.' : 'Bạn có bùa mới! Mở Sổ Tay để đeo, xem bản đồ và vào thử thách.', ()=>META.worn.length > 0, 9); }
+
+// ---- hiệu lực trong lúc chơi ----
+let killRun = 0, stillT = 0, shellCd = 0;
+{ const o = killEnemy; killEnemy = (e,t) => { if (e.dead) return; o(e,t); META.kills[e.type] = (META.kills[e.type]||0)+1; META.total++; metaDirty = true; killRun++; const x = e.x+e.w/2, y = e.y+e.h/2;
+    if (worn('tim') && killRun % 4===0 && player.hp > 0 && player.hp < HP_MAX){ player.hp++; SFX.play('heal'); popups.push({x:player.x+11, y:player.y-22, text:'+1 máu', life:1}); }
+    if (worn('dong')){ novaCd = Math.max(0,novaCd-2.5); slowCd = Math.max(0,slowCd-2.5); }
+    if (META.diff===2 && drops.length && Math.random() < .5) drops.pop();
+    if (worn('bao')){ novas.push({x, y, t:.2, r:80, tro:true}); for (const q of enemies.slice()) if (!q.dead && q!==e && Math.hypot(q.x+q.w/2-x, q.y+q.h/2-y) < 90) burnEnemy(q, 1, 'bào tử nổ lan'); } }; }
+{ const o = dashImpact; dashImpact = (e,isBoss,force) => { const arm = isBoss || force || (e.type==='limestone' && e.armor > 0) || e.type==='spitter'; o(e,isBoss,force); const n = (worn('cua') ? 1 : 0) + ((RUN && RUN.dash) || 0); if (!arm && n && !e.dead){ e.hp -= n; if (e.hp <= 0) killEnemy(e, null); } }; }
+{ const o = hurtPlayer; hurtPlayer = (n,x) => o(META.diff===2 ? n+1 : n, x); }
+{ const o = updatePlayer; updatePlayer = dt => { o(dt); const p = player; if (worn('long') && inp.jump && !p.ground && !p.wall && !p.inWater && !p.rope && p.dashT <= 0 && p.vy > 95) p.vy = 95; }; }
+{ const o = die; die = () => { const s = state; o(); if (s==='play' && state==='dying'){ META.falls++; metaDirty = true; } }; }
+const BASE_SPD = Object.fromEntries(Object.keys(ENEMY).map(k=>[k,ENEMY[k].speed])); let loadingRoom = false;
+{ const o = spawnEnemy; spawnEnemy = (c,x,y) => { o(c,x,y); if (loadingRoom && META.cyc > 0 && '12346'.includes(c) && Math.random() < Math.min(.6,.3*META.cyc)){ const fly = c==='3'||c==='6', X = x+2, free = q => q!==undefined && q!=='#' && q!=='W' && q!=='G'; if (free((grid[y]||[])[X]) && free((grid[y]||[])[x+1]) && (fly || (grid[y+1]||[])[X]==='#')) o(c,X,y); } }; }
+{ const o = load; load = i => { const m = 1 + Math.min(.45,.15*META.cyc) + (META.diff===2 ? .15 : META.diff===0 ? -.15 : 0); for (const k in BASE_SPD) ENEMY[k].speed = BASE_SPD[k]*m; loadingRoom = true; try { o(i); } finally { loadingRoom = false; } stillT = 0; shellCd = 0; }; }
+{ const o = skillLoad; skillLoad = sv => { o(sv); farLvl = sv ? Math.max(sv.far||0, sv.lvl) : 0; if (LEVELS[farLvl] && (LEVELS[farLvl].secret || LEVELS[farLvl].arena)) farLvl = sv.lvl; checkUnlocks(true); }; }
+{ const o = skillSaveData; skillSaveData = () => ({...o(), far:Math.max(farLvl, LEVELS[lvl].secret || LEVELS[lvl].arena ? 0 : lvl)}); }
+{ const o = saveGame; saveGame = () => { if (!MODE) o(); }; } { const o = skillPersist; skillPersist = () => { if (!MODE) o(); }; }
+{ const o = arrive; arrive = () => { farLvl = Math.max(farLvl, lvl); o(); }; }
+// phim đã xem rồi (đang đi lại nơi cũ) thì không chiếu nữa
+{ const o = panOk; panOk = i => o(i) || (i <= farLvl && i < LEVELS.length && !LEVELS[i].secret && !LEVELS[i].arena); }
+
+function liveCharms(dt){
+  const p = player, x = p.x+11, y = p.y+17;
+  if (worn('nam')) for (const d of drops){ const q = Math.hypot(d.x-x,d.y-y); if (q < 150 && q > 1){ d.x += (x-d.x)/q*260*dt; d.y += (y-d.y)/q*260*dt; d.vy = 0; } }
+  if (worn('kinh')) mana = Math.min(MANA_MAX, mana + MANA_REGEN*(p.ground ? .5 : 1.5)*dt);
+  shellCd -= dt; if (worn('da')){ stillT = p.ground && Math.abs(p.vx) < 5 && p.dashT <= 0 ? stillT+dt : 0; if (stillT > 1.5 && shellCd <= 0 && !(p.shield > 0)){ p.shield = 1; shellCd = 15; SFX.play('shield'); popups.push({x, y:p.y-24, text:'vỏ đá vôi', life:1}); } }
+}
+function lostThing(){ let b = null, bd = 1e9; for (const a of [diary,secrets]) for (const q of a) if (!q.got){ const d = Math.hypot(q.x-player.x-11,q.y-player.y-17); if (d < bd){ bd = d; b = q; } } return b && bd > 60 ? b : null; }
+
+// ===== THỬ THÁCH =====
+function enterMode(m){ saveGame(); HUB.open = false; MODE = m; RUN = m.k==='pit' ? {} : null; killRun = 0; novaCd = slowCd = 0; startMode(); }
+function startMode(){ const m = MODE; Object.assign(m,{t:0, result:null, endT:0, rec:[], recT:0, i:0, n:0, rest:2}); PAN = null; PLACE = null; PICK = null; if (m.k==='pit') RUN = {}; applySkills();
+  if (m.k==='race'){ lvl = idxOf(m.name); load(lvl); m.ghost = ghostsDB[m.name] || null; }
+  else if (m.k==='pit'){ lvl = idxOf('Hố Vô Tận'); load(lvl); ammo.acid = ammo.base = 14; if (hasH2SO4) ammo.h2so4 = 6; wave = {pending:[], spawns:[], active:false, done:false, trigger:0}; }
+  else bossGo();
+  state = 'play'; applySkills(); player.hp = HP_MAX; fadeIn = 1; ashShield(); }
+function bossGo(){ const n = MODE.list[MODE.i], i = idxOf(n), L = LEVELS[i], hp = MODE.i ? player.hp : HP_MAX; if (n==='Ngai Vua Mực'){ introSeen = true; devGo(i,'fight'); } else { devGo(i,-1); const col = L.coreBoss ? L.coreBoss.gateL[0]-3 : L.mboss ? L.mboss.arena[0]-3 : L.fungus ? L.fungus.entry-3 : 0; if (col > 0){ const s = devSpawnAt(col); player.x = s.x; player.y = s.y; cp = {x:s.x,y:s.y}; updateCam(0,true,true); } }
+  player.hp = Math.min(HP_MAX, hp + (MODE.i ? 2 : 0)); MODE.endT = 0; fadeIn = 1; PLACE = {big:true, top:MODE.list.length > 1 ? `Boss ${MODE.i+1}/${MODE.list.length}` : 'Tái đấu', title:BOSS_NAME[n], line:'', t:0}; }
+function leaveMode(){ MODE = null; RUN = null; PICK = null; PAN = null; PLACE = null; tip = null; applySkills(); continueGame(); fadeIn = 1; }
+function modeDone(title, lines, best){ MODE.result = {title, lines, best, t:0}; for (const k in inp) inp[k] = false; saveMeta(); SFX.play(best ? 'fanfare' : 'exit'); }
+function bossBeaten(){ if (boss) return boss.dead; if (cboss) return cboss.dead; if (mboss) return mboss.dead; if (fung) return fung.dead; return !!(chase && chase.done); }
+{ const o = win; win = () => { if (!MODE) return o(); if (transTo){ transTo = null; popups.push({x:player.x+11, y:player.y-26, text:'cửa này đóng trong thử thách', life:1.4}); return; } if (MODE.result) return;
+    if (MODE.k==='race'){ const m = MODE, old = META.race[m.name], best = !old || m.t < old; if (best){ META.race[m.name] = +m.t.toFixed(2); if (m.rec.length < 5400){ ghostsDB[m.name] = m.rec; try { localStorage.setItem(GHOST_KEY, JSON.stringify(ghostsDB)); } catch(e){} } } modeDone(best ? (old ? 'KỶ LỤC MỚI' : 'LẦN CHẠY ĐẦU') : 'VỀ ĐÍCH', [`Thời gian ${fmtT(m.t)}`, old ? `Tốt nhất trước đó ${fmtT(old)}` : 'Lần sau bạn sẽ chạy đua với bóng của chính mình.'], best); }
+    else if (MODE.k==='boss' && bossBeaten()) nextBoss(); }; }
+function nextBoss(){ const m = MODE; if (++m.i < m.list.length){ bossGo(); return; } m.i--; const one = m.list.length===1, n = m.list[0], old = one ? META.bossT[n] : META.rush, best = !old || m.t < old; if (best){ if (one) META.bossT[n] = +m.t.toFixed(2); else META.rush = +m.t.toFixed(2); } modeDone(one ? `ĐÃ HẠ ${BOSS_NAME[n].toUpperCase()}` : 'LIÊN HOÀN BOSS HOÀN TẤT', [`Thời gian ${fmtT(m.t)}`, old ? `Tốt nhất trước đó ${fmtT(old)}` : 'Kỷ lục đầu tiên.'], best); }
+{ const o = respawn; respawn = () => { if (MODE && MODE.k==='pit'){ const n = MODE.n, old = META.pit, best = n > old; if (best) META.pit = n; o(); modeDone(`TRỤ ĐƯỢC ${n} ĐỢT`, [`Hạ ${killRun} quái trong ${fmtT(MODE.t)}`, `Kỷ lục ${Math.max(old,n)} đợt`], best); return; } o(); }; }
+{ const o = updateWave; updateWave = dt => { if (MODE && MODE.k==='pit') pitWave(dt); else o(dt); }; }
+const BOON = {
+  hp:['Thêm một ngọn','+1 máu tối đa và hồi đầy máu'], mana:['Bình sâu','+30 mực tối đa'], reg:['Mạch ngầm','Mực hồi nhanh hơn nhiều'], cost:['Tay nhẹ','Ném lọ rẻ hơn 4 mực'], spl:['Vỡ tung','Lọ văng rộng hơn'], dash:['Mũi khoan','Lướt gây thêm 1 sát thương'], ammo:['Thùng hàng','+20 lọ mỗi loại'], ash:['Áo tro','Nhận 1 lớp che mỗi đợt']};
+function takeBoon(k){ PICK = null; RUN.got = (RUN.got||0)+1; if (k==='ammo'){ for (const q in ammo) if (q!=='h2so4' || hasH2SO4) ammo[q] += 20; } else RUN[k] = (RUN[k]||0) + ({hp:1,mana:30,reg:5,cost:4,spl:16,dash:1,ash:1})[k]; applySkills(); if (k==='hp') player.hp = HP_MAX; SFX.play('lantern'); jumpBuf = dashBuf = 0; }
+function pitWave(dt){ const m = MODE; updateSpawns(dt); if (enemies.some(e=>!e.dead) || wave.pending.length) return; m.rest -= dt; if (m.rest > 0) return;
+  if (m.n && m.n % 2===0 && m.boonAt!==m.n){ m.boonAt = m.n; PICK = {list:shuffle(Object.keys(BOON)).slice(0,3), sel:1, t:0}; for (const k in inp) inp[k] = false; SFX.play('page'); m.rest = .8; return; }
+  m.n++; m.rest = 1.6; const pool = ['1','1','4']; if (m.n > 1) pool.push('2'); if (m.n > 2) pool.push('3','6'); if (m.n > 3) pool.push('5'); if (m.n > 4) pool.push('7','3','2'); const c = Math.min(12, 2+Math.floor(m.n*.9)); let sp = 0;
+  for (let i=0;i<c;i++){ let k = pool[Math.floor(Math.random()*pool.length)]; if (k==='5' && ++sp > 2) k = '1'; const fly = k==='3'||k==='6'; let x = 2+Math.floor(Math.random()*30); if (Math.abs(x*T-player.x) < SPAWN_SAFE) x = player.x > 17*T ? 2+i%6 : 31-i%6; wave.pending.push({c:k, tx:x, ty:fly ? 3+Math.floor(Math.random()*5) : 12, t:SPAWN_DELAY+i*.35, fly}); }
+  ammo.acid += 5; ammo.base += 5; if (hasH2SO4) ammo.h2so4 += 2; if (RUN.ash) player.shield = Math.max(player.shield||0, 1); if (m.n % 3===0) drops.push({x:17*T, y:4*T, vy:0, kind:'oil'}); SFX.play('portal'); popups.push({x:player.x+11, y:player.y-34, text:`Đợt ${m.n}`, life:1.8, big:true}); }
+
+// ---- vòng lặp Số 214 ----
+let keepRun = false;
+{ const o = begin; begin = () => { const sk = [...skills], em = emberEarned(); if (!keepRun && META.cyc){ META.cyc = 0; saveMeta(); } MODE = null; RUN = null; o(); if (keepRun){ skills = new Set(sk); skillBonus = em; applySkills(); } keepRun = false; }; }
+{ const o = trigger; trigger = k => { if (state==='end'){ META.cyc++; saveMeta(); keepRun = true; } o(k); }; }
+
+// ===== CẬP NHẬT =====
+const hubBusy = () => HUB.open || !!PICK || !!(MODE && MODE.result);
+{ const o = openPause; openPause = () => { if (!hubBusy()) o(); }; } { const o = openTree; openTree = () => { if (MODE){ popups.push({x:player.x+11, y:player.y-26, text:'rời thử thách rồi hẵng thắp kỹ năng', life:1.4}); return; } o(); }; }
+{ const o = pauseAct; pauseAct = (k,d=0) => { if (k==='diff'){ META.diff = (META.diff + (d < 0 ? 2 : 1)) % 3; applySkills(); saveMeta(); SFX.play('tick'); return; } if (MODE && !d && (k==='title' || k==='restart')){ pauseOpen = false; k==='title' ? leaveMode() : startMode(); return; } if (!d && k==='hub'){ if (MODE) return; pauseOpen = false; openHub(); return; } o(k,d); }; }
+{ const o = pauseLabel; pauseLabel = k => k==='diff' ? 'Độ khó: ' + DIFFS[META.diff] : k==='hub' ? 'Sổ tay: bản đồ, bùa, thử thách (Tab)' : MODE && k==='title' ? 'Rời thử thách' : MODE && k==='restart' ? 'Thử lại từ đầu (R)' : o(k); }
+{ const o = update; update = dt => { metaT -= dt; if (metaT <= 0){ metaT = 2; if (state==='play' && !MODE) checkUnlocks(); if (metaDirty) saveMeta(); }
+    if (state==='play' && hubBusy()){ clock += dt; if (MODE && MODE.result) MODE.result.t += dt; if (PICK) PICK.t += dt; return; }
+    const live = state==='play' && !(pauseOpen||treeOpen||helpOpen||achOpen||reading||devMenu||bossCS||PAN); o(dt); if (!live || !player) return; if (state==='play') liveCharms(dt); const m = MODE; if (!m || m.result) return; m.t += dt;
+    if (m.k==='race'){ m.recT -= dt; if (m.recT <= 0){ m.recT += .1; m.rec.push(Math.round(player.x), Math.round(player.y), player.faceS >= 0 ? 1 : -1); } }
+    if (m.k==='boss' && !chase && bossBeaten()){ m.endT += dt; if (m.endT > 2.6) nextBoss(); } }; }
+
+// ===== VẼ TRONG MÀN =====
+{ const o = drawSkillWorld; drawSkillWorld = () => { o(); const p = player;
+    if (MODE && MODE.ghost && MODE.k==='race'){ const g = MODE.ghost, q = MODE.t*10, i = Math.min(Math.floor(q), g.length/3-2), f = clamp(q-i,0,1); if (i >= 0){ const x = g[i*3]+(g[i*3+3]-g[i*3])*f, y = g[i*3+1]+(g[i*3+4]-g[i*3+1])*f; ctx.save(); ctx.globalAlpha = .42; drawHero({x,y,h:34,faceS:g[i*3+2],sx:1,sy:1,pose:p.pose,st:'run',scarf:[],pk:p.pk,canDash:true,charm:p.charm,blink:0,runT:0},{ghost:true,full:true}); ctx.globalAlpha = .8; ctx.fillStyle = INK; ctx.font = `700 9px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('kỷ lục', x+11, y-20); ctx.restore(); } }
+    if (worn('mat')){ const q = lostThing(); if (q){ const a = Math.atan2(q.y-p.y-17, q.x-p.x-11), r = 40+Math.sin(clock*4)*3; ctx.save(); ctx.translate(p.x+11+Math.cos(a)*r, p.y+17+Math.sin(a)*r); ctx.rotate(a); ctx.globalAlpha = .85; ctx.fillStyle = '#a58aff'; ctx.strokeStyle = '#0a0618'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(8,0); ctx.lineTo(-5,-5); ctx.lineTo(-2,0); ctx.lineTo(-5,5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); } } }; }
+const HUB_BTN = {x:342, y:29};
+{ const o = drawSkillHUD; drawSkillHUD = () => { o(); const {x,y} = HUB_BTN; ctx.save(); ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x,y,13,0,7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x,y-5); ctx.quadraticCurveTo(x-4,y-8,x-8,y-6); ctx.lineTo(x-8,y+5); ctx.quadraticCurveTo(x-4,y+3,x,y+6); ctx.quadraticCurveTo(x+4,y+3,x+8,y+5); ctx.lineTo(x+8,y-6); ctx.quadraticCurveTo(x+4,y-8,x,y-5); ctx.lineTo(x,y+6); ctx.stroke(); ctx.fillStyle = INK; ctx.font = `700 7px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('Tab',x+14,y+14); ctx.restore(); }; }
+function drawModeHUD(){ const m = MODE; if (!m || m.result || state!=='play' || pauseOpen) return; const s = m.k==='pit' ? `ĐỢT ${m.n}  ·  ${enemies.filter(e=>!e.dead).length+wave.pending.length} quái` : fmtT(m.t), b = m.k==='race' ? META.race[m.name] : m.k==='boss' ? (m.list.length > 1 ? META.rush : META.bossT[m.list[0]]) : META.pit; ctx.save(); ctx.textAlign = 'center'; ctx.font = `700 20px ${FONT}`; const w = Math.max(150, ctx.measureText(s).width+36), x = innerWidth/2, y = innerHeight-46; ctx.fillStyle = 'rgba(16,9,24,.86)'; ctx.fillRect(x-w/2,y-20,w,46); ctx.fillStyle = '#ffd890'; ctx.fillText(s,x,y+2); ctx.font = `400 12px ${FONT}`; ctx.fillStyle = '#c4aeb0'; ctx.fillText(b ? 'kỷ lục ' + (m.k==='pit' ? b+' đợt' : fmtT(b)) : 'chưa có kỷ lục',x,y+19); ctx.restore(); }
+
+// ===== MÀN HÌNH SỔ TAY =====
+const HUB = {open:false, tab:0, sel:{}, cells:[], rects:[], last:0, beasts:null, heroes:{}, info:null};
+const TABS = [['map','Bản đồ'],['charm','Bùa'],['fit','Trang phục'],['beast','Quái vật'],['duel','Thử thách']];
+function openHub(){ if (state!=='play' || reading || bossCS || devMenu || leverAct || forgeSeq || itemGet || PAN || hubBusy()) return; checkUnlocks(true); HUB.open = true; HUB.last = performance.now(); HUB.sel.map = 'L'+lvl; pauseOpen = helpOpen = achOpen = false; for (const k in inp) inp[k] = false; ptrs.clear(); SFX.play('page'); }
+function closeHub(){ HUB.open = false; jumpBuf = dashBuf = 0; actPress = false; SFX.play('page'); saveMeta(); }
+function hubTab(d){ HUB.tab = (HUB.tab+d+TABS.length) % TABS.length; SFX.play('turn'); }
+function travel(i){ HUB.open = false; saveGame(); lvl = i; load(i); player.hp = HP_MAX; fadeIn = 1; SFX.play('door'); LEVELS[i].secret ? 0 : arrive(); }
+function hubKey(e){ const c = e.code, d = {ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[c];
+  if (c==='Escape' || c==='Tab'){ if (!e.repeat) closeHub(); return; } if (c==='KeyQ' || c==='BracketLeft'){ hubTab(-1); return; } if (c==='KeyE' || c==='BracketRight'){ hubTab(1); return; }
+  const I = HUB.info; if ((c==='Enter' || c==='Space') && !e.repeat){ I && I.b1 && I.b1.fn ? I.b1.fn() : SFX.play('denied'); return; } if (c==='KeyR' && !e.repeat && I && I.b2 && I.b2.fn){ I.b2.fn(); return; } if (!d) return;
+  const T0 = TABS[HUB.tab][0], s = HUB.cells.find(q=>q.id===HUB.sel[T0]) || HUB.cells[0]; if (!s) return; let b = null, bd = 1e9; for (const q of HUB.cells){ if (q===s) continue; const dx = q.cx-s.cx, dy = q.cy-s.cy, al = dx*d[0]+dy*d[1], of = Math.abs(dx*d[1])+Math.abs(dy*d[0]); if (al < 6) continue; const v = al+of*2.2; if (v < bd){ bd = v; b = q; } } if (b){ HUB.sel[T0] = b.id; SFX.play('tick'); } }
+function hubClick(x,y){ const inR = r => x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h; for (const r of HUB.rects) if (inR(r)){ r.fn ? r.fn() : SFX.play('denied'); return; } for (const q of HUB.cells) if (inR(q)){ if (HUB.sel[TABS[HUB.tab][0]]!==q.id){ HUB.sel[TABS[HUB.tab][0]] = q.id; SFX.play('tick'); } return; } }
+const HC = {fg:'#fff2da', dim:'#c4aeb0', edge:'#5a4256', gold:'#ffd890', card:'rgba(36,22,46,.92)', panel:'rgba(24,14,26,.95)'};
+const htxt = (s,x,y,z,c,a='left',w=400,f=FONT) => { ctx.font = `${w} ${z}px ${f}`; ctx.textAlign = a; ctx.fillStyle = c; ctx.fillText(s,x,y); };
+function hcell(id,x,y,w,h){ HUB.cells.push({id,x,y,w,h,cx:x+w/2,cy:y+h/2}); return HUB.sel[TABS[HUB.tab][0]]===id; }
+function charmIcon(k,x,y,r,on){ const c = CHARM[k]; ctx.save(); ctx.translate(x,y); ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = on ? '#c9a27c' : '#5a4a56'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0,-r*1.5); ctx.lineTo(0,-r); ctx.stroke(); ctx.beginPath(); for (let i=0;i<6;i++){ const a = i*Math.PI/3-Math.PI/2; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } ctx.closePath(); ctx.fillStyle = on ? mixc(c.col,'#140b1f',.62) : '#211826'; ctx.fill(); ctx.strokeStyle = on ? c.col : '#4a3b48'; ctx.lineWidth = 2.6; ctx.stroke(); ctx.scale(r/20,r/20); const col = on ? c.col : '#6a5866'; ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.4; const P = d => ctx.stroke(hp(d)), F = d => ctx.fill(hp(d));
+  if (k==='nam'){ P('M-7 -8 V1 A7 7 0 0 0 7 1 V-8'); P('M-10 -8 H-4 M4 -8 H10'); } else if (k==='mat'){ P('M-10 0 Q0 -10 10 0 Q0 10 -10 0 Z'); F('M0 -4 A4 4 0 1 0 .1 -4 Z'); } else if (k==='loxo') P('M-7 9 H7 M-6 6 L6 3 L-6 0 L6 -3 L-6 -6 M-7 -9 H7'); else if (k==='cua') F('M-10 7 L-7 -7 L-3 3 L0 -9 L3 3 L7 -7 L10 7 Z'); else if (k==='tim'){ F('M0 9 C-14 -1 -8 -11 0 -4 C8 -11 14 -1 0 9 Z'); } else if (k==='long') P('M-7 9 Q-9 -6 8 -10 Q9 4 -4 6 M-7 9 L4 -4'); else if (k==='kinh'){ P('M-8 -9 H8 L6 9 H-6 Z M1 -9 L-2 -2 L3 2 L-1 9'); } else if (k==='dong'){ ctx.beginPath(); ctx.arc(0,0,9,0,7); ctx.stroke(); P('M0 0 H5 M0 0 L6 -3'); } else if (k==='da') P('M-10 6 Q-9 -9 0 -9 Q9 -9 10 6 Z M-4 6 L-2 -8 M4 6 L2 -8'); else if (k==='bao'){ for (const [a,b,q] of [[0,-2,5],[-7,5,2.4],[7,5,2.4],[-6,-8,2],[7,-7,2]]){ ctx.beginPath(); ctx.arc(a,b,q,0,7); ctx.fill(); } }
+  ctx.restore(); }
+function hubMap(x,y,w,h){ const rows = []; for (let c=1;c<=6;c++) rows.push([c, LEVELS.map((L,i)=>i).filter(i=>chOf(i)===c && !LEVELS[i].secret && !LEVELS[i].arena)]); const sec = LEVELS.map((L,i)=>i).filter(i=>LEVELS[i].secret && chillVisits[LEVELS[i].name]); if (sec.length) rows.push([0,sec]);
+  const rh = h/rows.length, lab = w > 560 ? 128 : rh < 48 ? 66 : 0, sp = (w-lab-20)/9, r = Math.min(rh*(lab?.27:.25), sp*.36, 30), names = sp > 78 && rh > 72, first = {1:0}; for (const [c,l] of rows) if (c) first[c] = l[0]; let info = null;
+  rows.forEach(([c,l],ri)=>{ const cy = y+rh*ri+rh*(names ? .4 : lab ? .5 : .6), pl = c ? placeOf(first[c]) : null, open = !c || first[c] <= farLvl; if (lab){ htxt(c ? `Chương ${c}` : 'Bí mật', x, cy-4, 12, HC.dim); if (lab < 100){ } else { ctx.font = `400 16px ${HAND}`; wrapText(open ? (pl ? pl.title : 'Nơi yên nghỉ') : '???', lab-14).slice(0,2).forEach((q,i)=>htxt(q, x, cy+13+i*16, 16, open ? HC.fg : '#7a6672', 'left', 400, HAND)); } } else htxt(c ? `Chương ${c}` : 'Bí mật', x, y+rh*ri+12, 12, HC.dim);
+    const px = i => x+lab+sp*(i+.5); ctx.lineWidth = 4; ctx.lineCap = 'round'; for (let i=1;i<l.length;i++){ if (!c) break; const on = l[i] <= farLvl; ctx.strokeStyle = on ? '#e8a04a' : '#3d2c40'; ctx.setLineDash(on ? [] : [3,8]); ctx.beginPath(); ctx.moveTo(px(i-1)+r,cy); ctx.quadraticCurveTo((px(i-1)+px(i))/2, cy+(i%2?7:-7), px(i)-r, cy); ctx.stroke(); } ctx.setLineDash([]);
+    l.forEach((i,k)=>{ const L = LEVELS[i], X = px(k), known = !c || i <= farLvl, s = SCN[L.name], id = 'L'+i, sel = hcell(id,X-sp/2,cy-r-6,sp,r*2+12+(names?26:0)), bs = BOSS_ROOMS.has(L.name);
+      ctx.save(); if (bs && known) for (const m of [-1,1]){ ctx.beginPath(); ctx.moveTo(X+m*r*.6,cy-r*.75); ctx.quadraticCurveTo(X+m*r*1.4,cy-r*.8,X+m*r*1.2,cy-r*1.5); ctx.quadraticCurveTo(X+m*r*.85,cy-r*1.1,X+m*r*.2,cy-r*.95); ctx.fillStyle = '#f0d9b4'; ctx.fill(); } ctx.beginPath(); ctx.arc(X,cy,r,0,7); if (known && s){ const g = ctx.createLinearGradient(0,cy-r,0,cy+r); g.addColorStop(0,s[0][0]); g.addColorStop(.55,s[0][1]); g.addColorStop(1,s[0][2]); ctx.fillStyle = g; } else ctx.fillStyle = '#251a2b'; ctx.fill(); ctx.save(); ctx.clip(); if (known){ ctx.fillStyle = 'rgba(12,7,20,.75)'; ctx.beginPath(); ctx.moveTo(X-r,cy+r); for (let q=0;q<=6;q++) ctx.lineTo(X-r+q*r/3, cy+r*(.25+crand(i*9+q)*.35)); ctx.lineTo(X+r,cy+r); ctx.fill(); } ctx.restore(); ctx.lineWidth = sel ? 3.4 : 2.2; ctx.strokeStyle = sel ? HC.fg : known ? '#e8a04a' : '#4a3a4c'; ctx.beginPath(); ctx.arc(X,cy,r,0,7); ctx.stroke(); ctx.restore();
+      if (!known) htxt('?',X,cy+6,17,'#8a7480','center',700); if (cleared.has(L.name)){ tongue(X+r*.75,cy-r*.45,15,4.6,clock+i,'#e8401c'); tongue(X+r*.75,cy-r*.45,8,2.4,clock+i,'#ffd27a'); }
+      if (i===lvl){ const b = Math.sin(clock*4)*2; ctx.fillStyle = '#ff4a50'; ctx.beginPath(); ctx.moveTo(X,cy-r-4+b); ctx.lineTo(X-6,cy-r-13+b); ctx.lineTo(X+6,cy-r-13+b); ctx.fill(); }
+      if (names){ ctx.font = `400 12px ${FONT}`; wrapText(known ? L.name : '???', sp-6).slice(0,2).forEach((q,j)=>htxt(q,X,cy+r+15+j*13,12,sel ? HC.fg : HC.dim,'center')); }
+      if (sel){ const pg = (L.pages||[]).length, base = LEVELS.slice(0,i).reduce((n,q)=>n+(q.pages||[]).length,0), pgG = [...gotPages].filter(n=>n > base && n <= base+pg).length, cr = L.map.join('').split('$').length-1, crG = [...gotSecrets].filter(q=>q.startsWith(i+':')).length, canRace = cleared.has(L.name) && !bs, rt = META.race[L.name];
+        info = known ? {title:L.name, sub:c ? `Chương ${c}` : 'Nơi bí mật', col:'#e8a04a', lines:[...(placeOf(i) && placeOf(i).line ? [placeOf(i).line.replace(L.name+': ','').replace(/^./,q=>q.toUpperCase())] : []), ...(pg||cr ? [`Nhật ký ${pgG}/${pg} · Hạc giấy ${crG}/${cr}`] : []), ...(canRace ? [rt ? `Kỷ lục chạy ${fmtT(rt)}` : 'Chưa chạy đua ở đây'] : []), ...(i < farLvl ? ['Các nơi phía sau vẫn mở. Chọn chấm xa nhất để quay về chỗ đang dở.'] : [])], b1:i===lvl ? {label:'Bạn đang ở đây'} : {label:'Tới đây', fn:()=>travel(i)}, b2:canRace ? {label:'Chạy đua (R)', fn:()=>enterMode({k:'race',name:L.name})} : null} : {title:'???', sub:`Chương ${c}`, col:'#8a7480', lines:['Đi tiếp câu chuyện để tới nơi này.'], b1:{label:'Chưa mở'}}; } }); }); return info; }
+function hubGrid(ids,x,y,w,h,min,ratio,fn){ const g = 10; let c = Math.max(2,Math.ceil(w/(min*1.9))); while (c < ids.length && Math.ceil(ids.length/c)*((w-g*(c-1))/c*ratio+g) > h) c++; const cw = (w-g*(c-1))/c, ch = Math.min(cw*ratio, (h-g*(Math.ceil(ids.length/c)-1))/Math.ceil(ids.length/c)); ids.forEach((id,i)=>{ const X = x+(i%c)*(cw+g), Y = y+Math.floor(i/c)*(ch+g), sel = hcell(id,X,Y,cw,ch); ctx.fillStyle = HC.card; ctx.fillRect(X,Y,cw,ch); fn(id,X,Y,cw,ch,sel); ctx.lineWidth = sel ? 3 : 1.4; ctx.strokeStyle = sel ? HC.fg : HC.edge; ctx.strokeRect(X,Y,cw,ch); }); }
+const fitName = (s,x,y,w,c) => { let z = 13; do { ctx.font = `700 ${z}px ${FONT}`; z -= .5; } while (z > 9 && ctx.measureText(s).width > w-8); ctx.textAlign = 'center'; ctx.fillStyle = c; ctx.fillText(s,x,y); };
+function hubCharm(x,y,w,h){ const n = slots(), sh = Math.min(86,h*.2); htxt(`Đang đeo ${META.worn.length}/${n}`,x,y+14,13,HC.dim); for (let i=0;i<3;i++){ const X = x+30+i*66, Y = y+sh*.62, k = META.worn[i]; if (k) charmIcon(k,X,Y,20,true); else { ctx.setLineDash([4,5]); ctx.strokeStyle = i < n ? HC.dim : '#4a3b48'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,18,0,7); ctx.stroke(); ctx.setLineDash([]); if (i>=n) htxt('khoá',X,Y+4,11,'#8a7480','center'); } } if (n < 3 && w > 420) htxt('Hạ 3 boss để mở ô thứ ba',x+220,y+sh*.62+4,12,HC.dim);
+  hubGrid(Object.keys(CHARM),x,y+sh+10,w,h-sh-10,130,.86,(k,X,Y,W,H)=>{ const own = META.charms.includes(k), on = worn(k); if (on){ ctx.fillStyle = CHARM[k].col+'2c'; ctx.fillRect(X,Y,W,H); } charmIcon(k,X+W/2,Y+H*.46,Math.min(W,H)*.22,own); fitName(own ? CHARM[k].name : '???',X+W/2,Y+H-12,W,own ? HC.fg : '#8a7480'); if (on){ ctx.fillStyle = CHARM[k].col; ctx.beginPath(); ctx.arc(X+W-13,Y+13,5,0,7); ctx.fill(); } });
+  const k = HUB.sel.charm, c = CHARM[k]; if (!c) return null; const own = META.charms.includes(k), on = worn(k), full = META.worn.length >= n; return {title:own ? c.name : 'Bùa chưa có', sub:own ? 'Bùa' : 'Cách nhận', col:c.col, lines:own ? [c.desc] : [c.how+'.'], b1:!own ? {label:'Chưa có'} : on ? {label:'Tháo ra', fn:()=>{ META.worn = META.worn.filter(q=>q!==k); applySkills(); saveMeta(); SFX.play('tick'); }} : full ? {label:'Hết ô, tháo bớt một bùa'} : {label:'Đeo', fn:()=>{ META.worn.push(k); applySkills(); saveMeta(); SFX.play('key'); }}}; }
+function hubFit(x,y,w,h,dt){ hubGrid(Object.keys(OUTFIT),x,y,w,h,150,1.1,(k,X,Y,W,H,sel)=>{ const own = META.outfits.includes(k), p = HUB.heroes[k] || (HUB.heroes[k] = Object.assign(makePlayer(-11,-34),{ground:true})); p.vx = sel && own ? 160 : 0; heroAnim(p,dt); const z = Math.min(W,H)/68; ctx.save(); ctx.beginPath(); ctx.rect(X,Y,W,H); ctx.clip(); const g = ctx.createRadialGradient(X+W/2,Y+H*.5,4,X+W/2,Y+H*.5,W*.6), c = (OUTFIT[k].f||['','#ff9a2e'])[1]; g.addColorStop(0,own ? c+'55' : '#3a2c4033'); g.addColorStop(1,'#00000000'); ctx.fillStyle = g; ctx.fillRect(X,Y,W,H); ctx.translate(X+W/2,Y+H*.76); ctx.scale(z*.92,z*.92); outfitNow = k; const fl = HFLAT; if (!own){ HFLAT = '#0e0814'; } try { drawHero(p); } finally { HFLAT = fl; outfitNow = null; } ctx.restore(); fitName(own ? OUTFIT[k].name : '???',X+W/2,Y+H-11,W,own ? HC.fg : '#8a7480'); if (META.outfit===k){ ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(X+W-13,Y+13,5,0,7); ctx.fill(); } });
+  const k = HUB.sel.fit, c = OUTFIT[k]; if (!c) return null; const own = META.outfits.includes(k); return {title:own ? c.name : 'Trang phục chưa mở', sub:own ? 'Trang phục' : 'Cách nhận', col:(c.f||['','#ff9a2e'])[1], lines:[own ? c.note : c.how+'.', own ? 'Chỉ đổi màu lửa và khăn, không đổi sức mạnh.' : ''], b1:!own ? {label:'Chưa có'} : META.outfit===k ? {label:'Đang mặc'} : {label:'Mặc', fn:()=>{ META.outfit = k; saveMeta(); SFX.play('swoosh'); }}}; }
+const BEASTS = [...BESTIARY, {type:'cell',name:'Tế Bào Mực',sci:'màng lipit, biết nguyên phân',weak:'lọ bất kỳ, rồi hạ nốt hai tế bào con'},{type:'virus',name:'Virus Bay',sci:'vỏ capsid bọc ADN',weak:'lọ bất kỳ làm biến tính vỏ · lướt'},{type:'bacter',name:'Vi Khuẩn',sci:'thành tế bào peptiđôglican',weak:'2 lọ · giẫm · lướt'}];
+function hubBeast(x,y,w,h,dt){ if (!HUB.beasts) HUB.beasts = {t:0, list:BEASTS.map(b=>{ const D = ENEMY[b.type] || {w:30,h:26,hp:1}; return {...b, e:{type:b.type,x:0,y:0,w:D.w,h:D.h,vx:0,vy:0,hp:D.hp,armor:D.armor||0,dir:1,t:Math.random()*3,ground:!D.fly,fly:!!D.fly,hurtT:0,walk:0,n:3,turnT:0,home:{x:0,y:0}}}; })}; const sv = bestiary; bestiary = HUB.beasts; try { updateBestiary(dt); } finally { bestiary = sv; }
+  hubGrid(BEASTS.map(b=>b.type),x,y,w,h,130,.86,(k,X,Y,W,H)=>{ const it = HUB.beasts.list.find(q=>q.type===k), e = it.e, n = META.kills[k]||0, z = Math.min(W/70,H/62,H*.7/(it.e.h+(it.e.fly?8:0)+6)); ctx.save(); ctx.beginPath(); ctx.rect(X,Y,W,H); ctx.clip(); ctx.translate(X+W/2,Y+H*.76); ctx.scale(z*.9,z*.9); e.x = -e.w/2; e.y = e.fly ? -e.h-8 : -e.h; ENEMY_LOOK = {x:Math.sin(clock)*50,y:-20}; if (n) drawEnemy(e); else silhouette(()=>drawEnemy(e),'#3a2c40'); ctx.restore(); fitName(n ? it.name : '???',X+W/2,Y+H-11,W,n ? HC.fg : '#8a7480'); if (n) htxt('×'+n,X+W-8,Y+17,12,HC.gold,'right',700); });
+  const it = BEASTS.find(q=>q.type===HUB.sel.beast); if (!it) return null; const n = META.kills[it.type]||0; return {title:n ? it.name : 'Chưa gặp', sub:n ? `Đã hạ ${n}` : 'Quái vật', col:'#a8d86a', lines:n ? ['Bản chất: '+it.sci, 'Cách hạ: '+it.weak] : ['Hạ một con để ghi nó vào sổ.'], b1:{label:`Tổng cộng đã hạ ${META.total}`}}; }
+function hubDuel(x,y,w,h){ const list = [['rush','Liên hoàn boss',`Hạ mọi boss đã gặp, liền một mạch. Giữa hai trận chỉ hồi 2 máu.`,bossDone()>=2,'Hạ ít nhất 2 boss',META.rush ? 'Kỷ lục '+fmtT(META.rush) : 'Chưa có kỷ lục','#ff5a60'],['pit','Hố Vô Tận','Quái tới theo đợt không dứt. Cứ 2 đợt được chọn một phước lành, mất khi rời hố.',did('Thế giới Sa Ngã'),'Qua Thế giới Sa Ngã',META.pit ? `Kỷ lục ${META.pit} đợt` : 'Chưa có kỷ lục','#c04bff'], ...BOSSES.map(n=>['b:'+n,BOSS_NAME[n],'Tái đấu từ đầu trận, đầy máu.',did(n),'Hạ boss này trong cốt truyện',META.bossT[n] ? 'Kỷ lục '+fmtT(META.bossT[n]) : 'Chưa có kỷ lục','#e8a04a'])];
+  hubGrid(list.map(q=>q[0]),x,y,w,h,210,.6,(k,X,Y,W,H)=>{ const q = list.find(z=>z[0]===k), on = q[3], s = k.startsWith('b:') ? SCN[k.slice(2)] : k==='pit' ? SCN['Hố Vô Tận'] : [['#2a0a1a','#8a1f30','#ff7a4a']]; if (on){ const g = ctx.createLinearGradient(X,Y,X+W,Y+H); g.addColorStop(0,s[0][0]); g.addColorStop(1,mixc(s[0][1],'#140b1f',.35)); ctx.fillStyle = g; ctx.fillRect(X,Y,W,H); } const R = Math.min(W,H)*.2, X0 = X+W/2, Y0 = Y+H*.42; for (const m of [-1,1]){ ctx.beginPath(); ctx.moveTo(X0+m*R*.5,Y0-R*.6); ctx.quadraticCurveTo(X0+m*R*1.7,Y0-R*.8,X0+m*R*1.35,Y0-R*2); ctx.quadraticCurveTo(X0+m*R*.8,Y0-R*1.1,X0+m*R*.2,Y0-R*.85); ctx.fillStyle = on ? '#f0d9b4' : '#4a3b48'; ctx.fill(); } ctx.beginPath(); ctx.arc(X0,Y0,R,0,7); ctx.fillStyle = on ? '#150c20' : '#2a1f2e'; ctx.fill(); ctx.strokeStyle = on ? q[6] : '#4a3b48'; ctx.lineWidth = 2.5; ctx.stroke(); if (k==='pit') htxt('∞',X0,Y0+8,24,on?q[6]:'#6a5866','center',700); else if (k==='rush') htxt('×'+bossDone(),X0,Y0+6,16,on?q[6]:'#6a5866','center',700); else for (const m of [-1,1]){ ctx.fillStyle = on ? q[6] : '#6a5866'; ctx.beginPath(); ctx.ellipse(X0+m*R*.38,Y0,R*.36,R*.13,-m*.5,0,7); ctx.fill(); } fitName(on ? q[1] : k.startsWith('b:') ? '???' : q[1],X0,Y+H-12,W,on ? HC.fg : '#a08c98'); });
+  const q = list.find(z=>z[0]===HUB.sel.duel); if (!q) return null; const k = q[0]; return {title:q[3] || !k.startsWith('b:') ? q[1] : '???', sub:'Thử thách', col:q[6], lines:q[3] ? [q[2], q[5], 'Cốt truyện được giữ nguyên, rời ra là về đúng chỗ cũ.'] : ['Mở khi: '+q[4]+'.'], b1:q[3] ? {label:'Vào thử thách', fn:()=>enterMode(k==='pit' ? {k:'pit'} : k==='rush' ? {k:'boss',list:BOSSES.filter(did)} : {k:'boss',list:[k.slice(2)]})} : {label:'Chưa mở'}}; }
+function hbtn(b,x,y,w,h,main,col){ if (!b) return; const on = !!b.fn; if (on && main){ ctx.fillStyle = col; ctx.fillRect(x,y,w,h); } else { ctx.strokeStyle = on ? HC.dim : HC.edge; ctx.lineWidth = 1.5; ctx.strokeRect(x,y,w,h); } let z = 14; do { ctx.font = `700 ${z}px ${FONT}`; z -= .5; } while (z > 9 && ctx.measureText(b.label).width > w-10); ctx.textAlign = 'center'; ctx.fillStyle = on && main ? '#140b1f' : on ? HC.fg : HC.dim; ctx.fillText(b.label,x+w/2,y+h/2+5); HUB.rects.push({x,y,w,h,fn:b.fn}); }
+function drawHub(){ const now = performance.now(), dt = Math.min(.05,(now-HUB.last)/1000), W = innerWidth, H = innerHeight, key = TABS[HUB.tab][0], port = W < 620 && H > W*.95, low = H < 430; HUB.last = now; HUB.cells = []; HUB.rects = []; const pal0 = PAL, i0 = INK, p0 = PAPER; if (!PAL) PAL = filmPal(null); INK = PAL.ink; PAPER = PAL.paper;
+  try { ctx.save(); ctx.textBaseline = 'alphabetic'; drawPit(W,H,now/1000); ctx.fillStyle = 'rgba(14,8,22,.72)'; ctx.fillRect(0,0,W,H);
+    const hh = low ? 40 : 52, cw = 60; htxt('SỔ TAY',16,hh*.64,low?15:18,HC.fg,'left',700); const tx0 = W > 760 ? 120 : 12, ty = W > 760 ? 8 : hh, th = low ? 28 : 36, tw = (W > 760 ? Math.min(150,(W-tx0-cw-130)/5) : (W-24)/5); TABS.forEach(([k,n],i)=>{ const X = tx0+i*tw, on = i===HUB.tab; ctx.fillStyle = on ? '#ffd890' : 'rgba(60,40,66,.8)'; ctx.fillRect(X+2,ty,tw-4,th); let z = 14; do { ctx.font = `700 ${z}px ${FONT}`; z -= .5; } while (z > 8.5 && ctx.measureText(n).width > tw-10); ctx.textAlign = 'center'; ctx.fillStyle = on ? '#1a0f22' : HC.fg; ctx.fillText(n,X+tw/2,ty+th/2+5); HUB.rects.push({x:X,y:ty,w:tw,h:th,fn:()=>{ HUB.tab = i; SFX.play('turn'); }}); });
+    hbtn({label:'Đóng',fn:closeHub},W-cw-10,8,cw,low?26:34,false); if (W > 900) htxt('Q / E đổi trang',W-cw-22,30,12,HC.dim,'right');
+    const top = (W > 760 ? hh+8 : hh+th+10), pw = port ? W-24 : clamp(W*.3,220,330), ph = port ? 196 : H-top-12, bx = 16, by = top+4, bw = port ? W-32 : W-pw-44, bh = port ? H-top-ph-26 : H-top-20;
+    if (!HUB.sel[key]) HUB.sel[key] = {charm:META.charms[0]||'nam', fit:META.outfit, beast:'slime', duel:'pit', map:'L'+lvl}[key];
+    const I = HUB.info = key==='map' ? hubMap(bx,by,bw,bh) : key==='charm' ? hubCharm(bx,by,bw,bh) : key==='fit' ? hubFit(bx,by,bw,bh,dt) : key==='beast' ? hubBeast(bx,by,bw,bh,dt) : hubDuel(bx,by,bw,bh);
+    if (I){ const px = port ? 12 : W-pw-12, py = port ? H-ph-12 : top, pad = low||port ? 14 : 20, iw = pw-pad*2; ctx.fillStyle = HC.panel; ctx.fillRect(px,py,pw,ph); ctx.fillStyle = I.col; ctx.fillRect(px,py,pw,3); let y = py+(low||port ? 27 : 40); ctx.font = `700 ${low||port?17:21}px ${FONT}`; for (const l of wrapText(I.title,iw)){ htxt(l,px+pad,y,low||port?17:21,HC.fg,'left',700); y += 24; } y -= 4; htxt(I.sub,px+pad,y,12,I.col); y += low||port ? 22 : 32;
+      for (const l of I.lines){ if (!l) continue; ctx.font = `400 ${low||port?12.5:14}px ${FONT}`; const ws = wrapText(l,iw); if (y+(ws.length-1)*(low||port?17:20) > py+ph-pad-(port&&I.b2||!I.b2 ? 50 : 98)) continue; for (const q of ws){ htxt(q,px+pad,y,low||port?12.5:14,HC.fg); y += low||port ? 17 : 20; } y += low||port ? 4 : 9; }
+      const b2 = I.b2, B = 42, yb = py+ph-pad-B; if (port && b2){ hbtn(I.b1,px+pad,yb,iw/2-4,B,true,I.col); hbtn(b2,px+pad+iw/2+4,yb,iw/2-4,B,false); } else { hbtn(I.b1,px+pad,yb-(b2?B+8:0),iw,B,true,I.col); hbtn(b2,px+pad,yb,iw,B,false); } }
+    ctx.restore(); } finally { PAL = pal0; INK = i0; PAPER = p0; } }
+function drawPick(){ const W = innerWidth, H = innerHeight, q = PICK, n = 3, port = W < 620, cw = port ? W-40 : Math.min(230,(W-80)/3), ch = port ? 96 : Math.min(200,H*.5), a = Math.min(1,q.t*4); HUB.rects = []; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(14,8,22,.82)'; ctx.fillRect(0,0,W,H); const y0 = port ? H/2-ch*1.5-10 : H/2-ch/2+10; htxt('Chọn một phước lành',W/2,y0-26,clamp(W/34,22,32),HC.fg,'center',400,HAND); q.list.forEach((k,i)=>{ const x = port ? 20 : W/2-(cw*3+30)/2+i*(cw+15), y = port ? y0+i*(ch+10) : y0, s = i===q.sel; ctx.fillStyle = s ? '#3a2048' : HC.card; ctx.fillRect(x,y,cw,ch); ctx.strokeStyle = s ? HC.gold : HC.edge; ctx.lineWidth = s ? 3 : 1.5; ctx.strokeRect(x,y,cw,ch); if (!port) { tongue(x+cw/2,y+62,34,10,clock+i,'#a02ae0'); tongue(x+cw/2,y+62,20,6,clock+i,'#ff8ae0'); } const ty = y+(port?36:96); htxt(BOON[k][0],x+cw/2,ty,17,HC.gold,'center',700); ctx.font = `400 13px ${FONT}`; wrapText(BOON[k][1],cw-24).forEach((l,j)=>htxt(l,x+cw/2,ty+24+j*18,13,HC.fg,'center')); HUB.rects.push({x,y,w:cw,h:ch,fn:()=>takeBoon(k)}); }); ctx.restore(); }
+function drawResult(){ const r = MODE.result, W = innerWidth, H = innerHeight, w = Math.min(460,W-32), h = 230, x = (W-w)/2, y = (H-h)/2, a = Math.min(1,r.t*3); HUB.rects = []; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(14,8,22,.8)'; ctx.fillRect(0,0,W,H); ctx.fillStyle = '#1d1226'; ctx.fillRect(x,y,w,h); ctx.fillStyle = r.best ? '#ffc44c' : '#a58aff'; ctx.fillRect(x,y,w,4); let z = 24; do { ctx.font = `700 ${z}px ${FONT}`; z--; } while (ctx.measureText(r.title).width > w-40); htxt(r.title,W/2,y+54,z+1,r.best ? HC.gold : HC.fg,'center',700); r.lines.forEach((l,i)=>{ ctx.font = `400 14px ${FONT}`; wrapText(l,w-40).forEach((q,j)=>htxt(q,W/2,y+90+i*26+j*18,14,HC.fg,'center')); }); hbtn({label:'Thử lại (R)',fn:startMode},x+20,y+h-62,w/2-26,42,false); hbtn({label:'Về câu chuyện (Enter)',fn:leaveMode},x+w/2+6,y+h-62,w/2-26,42,true,'#ffd890'); ctx.restore(); }
+{ const o = draw; draw = () => { o(); if (state!=='play') return; ctx.setTransform(DPR,0,0,DPR,0,0); ctx.globalAlpha = 1; if (HUB.open) drawHub(); else if (MODE && MODE.result) drawResult(); else if (PICK) drawPick(); else drawModeHUD(); }; }
+
+// ===== PHÍM & CHẠM (bắt trước phần còn lại) =====
+function hubKeys(e){ if (state!=='play' || devMenu || bestiary || pauseOpen || treeOpen || helpOpen || achOpen || reading) return false; const c = e.code, eat = () => e.preventDefault();
+  if (HUB.open){ eat(); SFX.init(); hubKey(e); return true; }
+  if (MODE && MODE.result){ eat(); if (e.repeat || MODE.result.t < .5) return true; if (c==='KeyR') startMode(); else if (['Enter','Space','Escape'].includes(c)) leaveMode(); return true; }
+  if (PICK){ eat(); if (e.repeat || PICK.t < .25) return true; if (['ArrowLeft','KeyA','ArrowUp','KeyW'].includes(c)) PICK.sel = (PICK.sel+2)%3; else if (['ArrowRight','KeyD','ArrowDown','KeyS'].includes(c)) PICK.sel = (PICK.sel+1)%3; else if (['Enter','Space','KeyE'].includes(c)){ takeBoon(PICK.list[PICK.sel]); return true; } SFX.play('tick'); return true; }
+  if (c==='Tab'){ eat(); if (!e.repeat) MODE ? openPause() : openHub(); return true; }
+  if (c==='KeyR' && MODE && !e.repeat){ eat(); startMode(); return true; } return false; }
+function hubPointer(e){ if (state!=='play' || pauseOpen || treeOpen || devMenu || bestiary) return false; if (e.pointerType==='touch' && !touchUI && (hubBusy())){ touchUI = true; resize(); }
+  if (hubBusy()){ SFX.init(); if (HUB.open) hubClick(e.clientX,e.clientY); else if (!(MODE && MODE.result && MODE.result.t < .5)) for (const r of HUB.rects) if (e.clientX>=r.x && e.clientX<=r.x+r.w && e.clientY>=r.y && e.clientY<=r.y+r.h){ r.fn && r.fn(); break; } return true; }
+  if (!reading && !helpOpen && !achOpen && Math.hypot(e.clientX-(OX+HUB_BTN.x*S*HK), e.clientY-(OY+HUB_BTN.y*S*HK)) < Math.max(18,16*S*HK)){ if (e.pointerType==='touch' && !touchUI){ touchUI = true; resize(); } MODE ? openPause() : openHub(); return true; } return false; }
+checkUnlocks(true); applySkills();
 
 requestAnimationFrame(loop);
 </script>
