@@ -10555,12 +10555,18 @@ function filmBoss(d){ const b = {phase:3, x:-160, y:-110, w:120, h:110, hx:0, hy
   drawDecor = w(drawDecor, mx('#a05a3a', .5)); drawCeiling = w(drawCeiling, mx('#7a4a6a', .4));
   { const o = drawSphinxBody; drawSphinxBody = (b,F,B,...r) => { if (!PAL) return o(b,F,B,...r); const m = c => c===INK ? '#a8621c' : c===PAPER ? '#fff0c4' : c; const f2 = m(F), b2 = m(B); tint('#a8621c','#fff0c4',()=>o(b,f2,b2,...r)); }; const p = drawPlotterBody; drawPlotterBody = (b,F,B,...r) => { if (!PAL) return p(b,F,B,...r); const m = c => c===INK ? '#8a2038' : c===PAPER ? '#ffe2d0' : c; const f2 = m(F), b2 = m(B); tint('#8a2038','#ffe2d0',()=>p(b,f2,b2,...r)); }; } drawCoreBoss = w(drawCoreBoss, ()=>'#3a0c2c', ()=>'#ffb668');
   { const o = stick; stick = (x,y,h,q={}) => { if (!PAL) return o(x,y,h,q); const s = ctx.strokeStyle, lw = ctx.lineWidth; ctx.strokeStyle = q.hat ? '#2c3a86' : q.skirt ? '#c42a48' : s; ctx.lineWidth = Math.max(lw, 2.4); o(x,y,h,q); ctx.strokeStyle = s; ctx.lineWidth = lw; }; } }
-// Quạ Giấy: gấp từ trang nhật ký, nên thân là giấy ngà, mỏ cam
-{ const o = drawCrowBody; drawCrowBody = (x,y,face,flap,perch,sc=1) => { if (!PAL) return o(x,y,face,flap,perch,sc); const a = perch ? .15 : Math.sin(flap)*.9, F = (c,...p)=>{ ctx.beginPath(); p.forEach(([u,v],i)=> i ? ctx.lineTo(u,v) : ctx.moveTo(u,v)); ctx.closePath(); ctx.strokeStyle = '#1d1230'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = c; ctx.fill(); };
-    ctx.save(); ctx.translate(x,y); ctx.scale(face*sc,sc); ctx.lineJoin = 'round'; if (perch){ ctx.strokeStyle = '#1d1230'; ctx.lineWidth = 1.4; line(-1,6,-2,10); line(2,6,2,10); }
-    ctx.save(); ctx.translate(1,-1); ctx.rotate(-.1-a); F('#b9a6c8',[0,0],[-9,-10],[4,-4]); ctx.restore();
-    F('#d8c3a4',[-9,2],[-16,-3],[-13,6]); F('#fff1d6',[-9,2],[4,-3],[7,4],[-4,6]); F('#e6d2b2',[-9,2],[7,4],[-4,6]); F('#fff8e8',[4,-3],[8,-8],[11,-2],[7,4]); F('#ff9a3c',[10,-5],[16.5,-2.6],[10,-1]);
-    ctx.fillStyle = '#d42a38'; ctx.beginPath(); ctx.arc(8,-4.2,1.3,0,7); ctx.fill(); ctx.save(); ctx.translate(-1,0); ctx.rotate(-.3-a); F('#fff1d6',[0,0],[-8,-14],[5,-5]); ctx.strokeStyle = '#a88a6a'; ctx.lineWidth = .8; line(0,-1,-5,-10); line(1,-3,-1,-8); ctx.restore(); ctx.restore(); }; }
+// Quạ Giấy: trang nhật ký đã thấm đẫm mực, cùng tông tím đen với Vua Mực; cánh nhỏ mực, mắt đỏ
+{ const o = drawCrowBody; drawCrowBody = (x,y,face,flap,perch,sc=1) => { if (!PAL) return o(x,y,face,flap,perch,sc); const a = perch ? .15 : Math.sin(flap)*.9;
+    const P = p => { ctx.beginPath(); p.forEach(([u,v],i)=> i ? ctx.lineTo(u,v) : ctx.moveTo(u,v)); ctx.closePath(); }, F = (c,...p)=>{ P(p); ctx.strokeStyle = '#a58aff'; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = '#0a0618'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.fillStyle = c; ctx.fill(); }, G = (c,...p)=>{ P(p); ctx.fillStyle = c; ctx.fill(); };
+    ctx.save(); ctx.translate(x,y); ctx.scale(face*sc,sc); ctx.lineJoin = 'round';
+    // giọt mực rơi khỏi đuôi và cánh
+    for (let i=0;i<3;i++){ const q = (clock*.8+i/3)%1, k = ctx.globalAlpha; ctx.globalAlpha = k*(1-q); dropShape(-12+i*6, 6+q*q*16, 1.5-q*.5, '#2a1a66', '#8f6bff'); ctx.globalAlpha = k; }
+    if (perch){ ctx.strokeStyle = '#0a0618'; ctx.lineWidth = 1.6; line(-1,6,-2,10); line(2,6,2,10); }
+    ctx.save(); ctx.translate(1,-1); ctx.rotate(-.1-a); F('#160e36',[0,0],[-9,-10],[4,-4]); ctx.restore();
+    F('#1a1040',[-9,2],[-16,-3],[-14,1],[-17,3],[-13,6]); F('#241656',[-9,2],[4,-3],[7,4],[-4,6]); G('#3d2894',[-9,2],[4,-3],[7,4]);
+    F('#1e1248',[4,-3],[8,-8],[11,-2],[7,4]); G('#4a32ac',[4,-3],[8,-8],[8,-2]); F('#0f0a26',[10,-5],[16.5,-2.6],[10,-1]);
+    ctx.fillStyle = 'rgba(255,60,80,.35)'; ctx.beginPath(); ctx.arc(8.2,-4.2,2.8,0,7); ctx.fill(); ctx.fillStyle = '#ff4a5c'; ctx.beginPath(); ctx.arc(8.2,-4.2,1.5,0,7); ctx.fill(); ctx.fillStyle = '#ffe0dc'; ctx.beginPath(); ctx.arc(8.6,-4.6,.5,0,7); ctx.fill();
+    ctx.save(); ctx.translate(-1,0); ctx.rotate(-.3-a); F('#2a1a66',[0,0],[-3,-6],[-8,-14],[-1,-10],[5,-5]); G('#6a46e0',[0,0],[-3,-6],[-8,-14],[-.5,-6]); ctx.strokeStyle = '#c04bff'; ctx.lineWidth = .8; line(1,-2,-2,-9); ctx.restore(); ctx.restore(); }; }
 
 // ===== CHƠI LIỀN MẠCH: không màn tổng kết, không thẻ chương; đi qua cửa là sang nơi kế =====
 let PAN = null, PLACE = null, fadeIn = 0, gainNote = 0;
