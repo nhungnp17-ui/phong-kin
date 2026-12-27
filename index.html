@@ -3972,7 +3972,7 @@ function devTap(){
   if (devTaps.length >= 3){ devTaps = []; devMenu ? closeDev() : openDev(); }
 }
 function openDev(){
-  const items = [{h:'CHỌN MÀN · ĐOẠN'}];
+  const items = [...pedDev(), {h:'CHỌN MÀN · ĐOẠN'}];
   LEVELS.forEach((L,i)=>{
     items.push({label:`Phần ${i+1} · ${L.name}`, act:()=>devGo(i,-1), lv:true});
     (SEG_NAMES[i]||[]).forEach((n,si)=>{ items.push({label:`    ${si+1}. ${n}`, act:()=>devGo(i,si)}); });
@@ -11915,6 +11915,15 @@ function shopKey(e){ const c = e.code; if (c==='Escape' || c==='Tab' || c==='Bac
 { const o = hubKeys; hubKeys = e => { if (SHOP.open){ e.preventDefault(); shopKey(e); return true; } if (e.code==='KeyY' && !e.repeat && state==='play' && !slotBusy()){ castTrade(); return true; } return o(e); }; }
 addEventListener('pointerdown',e=>{ if (!SHOP.open){ if (state==='play' && META.ped.sk.length && !slotBusy()){ const b = TRADE_BTN(), k = S*HK; if (Math.hypot(e.clientX-OX-b.x*k,e.clientY-OY-b.y*k) < 20*k){ e.stopImmediatePropagation(); castTrade(); } } return; } e.preventDefault(); e.stopImmediatePropagation(); for (const r of SHOP.rects.slice()) if (e.clientX > r.x && e.clientX < r.x+r.w && e.clientY > r.y && e.clientY < r.y+r.h){ r.fn(); break; } },true);
 if (player) pedPlace();
+
+// ---- lối tắt thử nghiệm trong menu dev (bấm P ba lần). Các mục này ghi đè tiến độ với gã bán rong ----
+function pedDev(){ const all = Object.fromEntries(ODDS.map(k=>[k,1])), meet = () => { devGo(LEVELS.findIndex(l=>l.name==='Phố Chợ'),1); if (PED){ player.x = PED.x-75; player.y = PED.y-34; cp = {x:player.x,y:player.y}; camX = clamp(PED.x-viewW/2,0,Math.max(0,GW*T-viewW)); } saveMeta(); };
+  return [{h:'GÃ BÁN HÀNG RONG'},
+    {label:'Gặp hắn, trong túi có đủ 7 món', act:()=>{ META.ped.got = all; META.ped.deal = {}; meet(); }},
+    {label:'Gặp hắn sau khi đã đổi đủ 7 món', act:()=>{ META.ped.got = all; META.ped.deal = Object.fromEntries(ODDS.map(k=>[k,'swap'])); META.ped.sk = Object.keys(TSK); META.ped.use = META.ped.use||'bac'; checkUnlocks(true); meet(); }},
+    {label:'Thử 3 kỹ năng phím Y (có quái)', act:()=>{ META.ped.sk = Object.keys(TSK); META.ped.use = META.ped.use||'tau'; dev.ink = true; devGo(LEVELS.findIndex(l=>l.name==='Thế giới Sa Ngã'),1); saveMeta(); }},
+    {label:'Tới phòng ẩn Hiên Đêm nhặt món đầu tiên', act:()=>{ delete META.ped.got.o; delete META.ped.deal.o; devGo(LEVELS.findIndex(l=>l.name==='Hiên Đêm')); saveMeta(); }},
+    {label:'Xoá mọi lần đổi, làm lại từ đầu', act:()=>{ META.ped = {got:{},deal:{},sk:[],use:null,met:0,rooms:{}}; META.charms = META.charms.filter(k=>!ODD[k]); META.worn = META.worn.filter(k=>!ODD[k]); applySkills(); saveMeta(); closeDev(); if (state==='play') pedPlace(); }}]; }
 
 requestAnimationFrame(loop);
 </script>
