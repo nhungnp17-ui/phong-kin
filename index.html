@@ -231,9 +231,9 @@ const LEVELS = [
  { name:'Thế giới Sa Ngã', theme:'fallen', combat:true,
    hints:['Nhầy axit sợ bazơ. Giữ F ngắm, thả để ném · X đổi lọ · bể axit cũng trung hoà được.',
           'Giáp đá vôi: axit ăn mòn vỏ, rồi lướt (Q) vào thân. Tường CaCO₃ cũng tan trong axit.',
-          'Bóng mực sợ ánh sáng: thắp đèn dầu (E). Lướt cũng đánh tan được chúng.',
+          'Bóng mực sợ ánh sáng: thắp đèn dầu (E). Không có đèn thì đợi nó hiện rõ để cắn rồi lướt.',
           'Sên kiềm (trắng) sợ AXIT, nhầy axit (đen) sợ BAZƠ. Tháp phun axit: né cung parabol rồi ném bazơ.',
-          'Sứa hydro nổ khi gặp lửa đèn, cuốn theo quái xung quanh. Giẫm lên quái từ trên cao cũng gây sát thương.',
+          'Sứa hydro nổ khi gặp lửa đèn, cuốn theo quái xung quanh. Lướt xuyên qua nó cũng châm được lửa, rồi chạy cho xa.',
           'Phòng đánh theo đợt! Bám cổng leo lên gờ cao, rồi giẫm rùa sắt (E = mgh).'],
    notes:[['TRUNG HOÀ','Axit + Bazơ → Muối + Nước','HCl + NaOH → NaCl + H₂O','pH axit < 7 · pH bazơ > 7'],
           ['AXIT + ĐÁ VÔI','CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑','Bọt khí CO₂ sủi lên khi vỏ tan','Va chạm: p = m·v, vật nặng khó đẩy'],
@@ -1386,6 +1386,70 @@ const SFX = (() => {
     bosstalk: ()=>{ tone({type:'sawtooth', f:85, f2:70, t:.5, v:.07, bp:300, q:2}); tone({type:'sawtooth', f:128, f2:96, t:.45, v:.04, bp:500, q:3, d:.05}); },
     lantern:  ()=>{ noise({f:400, f2:1800, t:.4, v:.1}); tone({f:220, f2:440, t:.5, v:.06, d:.1}); },
   };
+  // ---- GIỌNG QUÁI (v95): mỗi loài 4 tiếng: idle rình rập, tell báo sắp đánh, atk ra đòn, die chết ----
+  const many = (n,f)=>{ for (let i=0;i<n;i++) f(i); };
+  const VOX = {
+    slime: { idle:()=>many(3,i=>tone({f:R(120,190), f2:R(240,340), t:.09, v:.07, d:i*R(.09,.14)})),
+      tell:()=>{ noise({type:'highpass', f:2600, f2:5200, t:.42, v:.07, a:.2}); tone({f:300, f2:95, t:.4, v:.1}); },
+      atk:()=>{ tone({f:130, f2:420, t:.16, v:.16}); noise({type:'lowpass', f:900, f2:300, t:.14, v:.14}); },
+      die:()=>{ many(7,i=>tone({f:R(160,420), f2:R(420,900), t:.05, v:.07, d:i*.045})); noise({type:'lowpass', f:1200, f2:160, t:.5, v:.2}); } },
+    limestone: { idle:()=>many(4,i=>noise({f:R(900,1500), t:.03, v:.13, q:7, d:i*.075})),
+      tell:()=>{ noise({f:260, f2:520, t:.5, v:.24, q:3, a:.15}); many(6,i=>noise({f:1900, t:.018, v:.12, q:9, d:i*.07})); },
+      atk:()=>{ noise({type:'lowpass', f:500, f2:260, t:.6, v:.26}); many(5,i=>tone({f:85, f2:50, t:.07, v:.2, d:i*.11})); },
+      die:()=>{ many(9,i=>noise({f:R(500,2600), t:.05, v:.18, q:5, d:i*.04+R(0,.02)})); tone({f:120, f2:36, t:.35, v:.28}); } },
+    shade: { idle:()=>many(4,i=>noise({f:R(1700,3200), f2:R(1300,2600), t:.12, v:.05, q:9, a:.04, d:i*.13})),
+      tell:()=>{ noise({f:500, f2:4200, t:.5, v:.14, q:4, a:.42}); tone({type:'sawtooth', f:170, f2:260, t:.5, v:.03, a:.4, bp:900, q:4}); },
+      atk:()=>{ tone({type:'sawtooth', f:900, f2:240, t:.28, v:.09, bp:1400, q:3}); noise({f:3200, f2:600, t:.24, v:.16, q:2}); },
+      die:()=>{ tone({type:'sawtooth', f:760, f2:90, t:.7, v:.08, bp:1100, q:4}); noise({f:3000, f2:300, t:.8, v:.13, q:3}); } },
+    slug: { idle:()=>{ noise({type:'lowpass', f:700, f2:300, t:.22, v:.09, a:.08}); tone({f:R(200,260), f2:110, t:.16, v:.05, d:.1}); },
+      tell:()=>{ many(5,i=>noise({f:900+i*260, t:.04, v:.11, q:6, d:i*.085})); tone({f:90, f2:200, t:.48, v:.09, a:.3}); },
+      atk:()=>{ noise({f:420, f2:1700, t:.8, v:.17, q:2.5, a:.2}); tone({type:'triangle', f:150, f2:330, t:.8, v:.06, a:.3}); },
+      die:()=>{ tone({f:420, f2:70, t:.45, v:.14}); noise({type:'lowpass', f:1600, f2:200, t:.4, v:.2}); many(4,i=>tone({f:R(900,1500), f2:R(1600,2300), t:.03, v:.04, d:.15+i*.05})); } },
+    spitter: { idle:()=>{ tone({f:75, f2:120, t:.28, v:.13, a:.1}); many(3,i=>tone({f:R(300,480), f2:R(520,760), t:.04, v:.045, d:.12+i*.09})); },
+      tell:()=>{ tone({f:240, f2:80, t:.14, v:.2}); tone({f:90, f2:260, t:.3, v:.13, d:.16, a:.2}); tone({type:'sawtooth', f:180, f2:210, t:.4, v:.03, bp:600, q:4}); },
+      atk:()=>{ noise({f:1500, f2:400, t:.2, v:.24, q:1.4}); tone({f:380, f2:110, t:.18, v:.18}); },
+      die:()=>{ tone({type:'sawtooth', f:260, f2:48, t:.8, v:.1, bp:500, q:2}); noise({type:'lowpass', f:900, f2:120, t:.7, v:.2}); } },
+    jelly: { idle:()=>many(3,i=>tone({f:[1320,1760,1100][i]*R(.98,1.02), t:.7, v:.035, d:i*.16, a:.03})),
+      tell:()=>many(7,i=>tone({f:1200+i*170, t:.07, v:.07, d:i*.06})),
+      atk:()=>tone({f:1900, f2:2600, t:.2, v:.06}),
+      die:()=>{ many(4,i=>tone({type:'triangle', f:2400-i*430, t:.35, v:.05, d:i*.05})); noise({type:'highpass', f:3600, t:.4, v:.07}); } },
+    iron: { idle:()=>many(5,i=>{ tone({type:'square', f:R(900,1500), t:.03, v:.035, d:i*.08}); noise({f:2600, t:.025, v:.06, q:6, d:i*.08}); }),
+      step:()=>{ tone({f:72, f2:38, t:.15, v:.26}); noise({type:'lowpass', f:380, t:.08, v:.12}); },
+      tell:()=>{ tone({type:'sawtooth', f:190, f2:120, t:.55, v:.07, bp:900, q:5, a:.1}); tone({type:'square', f:420, f2:400, t:.3, v:.05}); },
+      atk:()=>{ noise({f:700, f2:300, t:.7, v:.2, q:2}); many(4,i=>tone({f:70, f2:40, t:.1, v:.26, d:i*.14})); },
+      die:()=>{ many(5,i=>tone({type:'square', f:R(260,900), f2:R(200,500), t:.25, v:.07, d:i*.06})); tone({f:90, f2:28, t:.6, v:.34}); noise({f:1800, f2:300, t:.5, v:.18}); } },
+    compass: { idle:()=>many(2,i=>{ tone({type:'square', f:i ? 1050 : 1400, t:.018, v:.06, d:i*.16}); noise({f:3000, t:.02, v:.08, q:5, d:i*.16}); }),
+      tell:()=>{ many(5,i=>tone({type:'square', f:900+i*90, t:.016, v:.06, d:i*.09})); tone({type:'triangle', f:500, f2:760, t:.45, v:.05, a:.3}); },
+      atk:()=>{ tone({type:'sawtooth', f:2300, f2:3100, t:.5, v:.045, bp:2800, q:9, a:.05}); noise({f:3400, f2:2200, t:.52, v:.13, q:4}); },
+      die:()=>{ many(6,i=>noise({f:R(2200,4600), t:.04, v:.13, q:6, d:i*.05})); tone({type:'square', f:1300, f2:300, t:.3, v:.05}); } },
+    digit: { idle:()=>{ tone({type:'triangle', f:330, f2:300, t:.09, v:.06}); tone({type:'triangle', f:392, f2:370, t:.09, v:.06, d:.13}); },
+      t1:()=>{ tone({type:'square', f:440, t:.09, v:.07}); noise({f:1500, t:.02, v:.1, q:5}); }, t2:()=>{ tone({type:'square', f:554, t:.09, v:.075}); noise({f:1700, t:.02, v:.1, q:5}); },
+      t3:()=>{ tone({type:'square', f:698, t:.16, v:.09}); noise({f:2000, t:.02, v:.12, q:5}); }, tell:()=>{ tone({type:'square', f:880, f2:990, t:.3, v:.06, a:.2}); },
+      atk:()=>{ tone({type:'square', f:260, f2:1100, t:.26, v:.09}); noise({f:700, f2:2200, t:.25, v:.12}); },
+      die:()=>{ many(6,i=>tone({type:'square', f:880*Math.pow(.8,i), t:.06, v:.06, d:i*.05})); noise({f:2600, f2:800, t:.3, v:.13}); } },
+    setsq: { idle:()=>{ noise({f:240, f2:460, t:.16, v:.09, q:2}); noise({f:240, f2:420, t:.16, v:.07, q:2, d:.26}); },
+      tell:()=>{ many(4,i=>noise({f:i%2 ? 2600 : 3600, t:.09, v:.13, q:8, d:i*.12})); tone({type:'sawtooth', f:640, f2:980, t:.5, v:.035, bp:2400, q:6, a:.3}); },
+      atk:()=>{ tone({type:'sawtooth', f:1900, f2:520, t:.45, v:.07, bp:2200, q:4}); noise({f:4200, f2:1000, t:.42, v:.14, q:3}); },
+      stick:()=>{ tone({f:150, f2:60, t:.16, v:.26}); tone({type:'triangle', f:1500, f2:1440, t:.6, v:.08}); tone({type:'triangle', f:2230, f2:2150, t:.5, v:.05}); },
+      die:()=>{ tone({type:'triangle', f:2100, f2:700, t:.5, v:.09}); many(5,i=>tone({type:'square', f:R(1600,3200), t:.03, v:.05, d:i*.05})); noise({f:3000, f2:900, t:.35, v:.14}); } },
+    cell: { idle:()=>{ tone({f:66, f2:42, t:.13, v:.24}); tone({f:58, f2:38, t:.15, v:.18, d:.18}); },
+      tell:()=>many(5,i=>tone({f:70+i*9, f2:44, t:.08, v:.2, d:i*.09})),
+      atk:()=>{ noise({f:700, f2:2400, t:.22, v:.18, q:1.6}); tone({f:200, f2:520, t:.2, v:.12}); },
+      die:()=>{ noise({type:'lowpass', f:1500, f2:240, t:.32, v:.2}); tone({f:340, f2:80, t:.28, v:.12}); } },
+    virus: { idle:()=>{ tone({type:'sawtooth', f:R(420,520), f2:R(560,640), t:.4, v:.028, bp:1500, q:3, a:.1}); },
+      tell:()=>{ tone({type:'sawtooth', f:460, f2:1150, t:.6, v:.05, bp:1700, q:3, a:.35}); many(4,i=>tone({type:'square', f:2100, t:.012, v:.04, d:i*.12})); },
+      atk:()=>{ many(4,i=>tone({f:500+i*230, f2:900+i*260, t:.06, v:.08, d:i*.06})); noise({f:1500, t:.12, v:.1}); },
+      die:()=>{ tone({type:'sawtooth', f:900, f2:130, t:.36, v:.07, bp:1500, q:3}); noise({f:2400, t:.06, v:.18, q:3}); } },
+    bacter: { idle:()=>many(6,i=>noise({f:R(2200,4000), t:.012, v:.09, q:7, d:i*.05+R(0,.03)})),
+      tell:()=>{ many(5,i=>noise({f:1300, t:.02, v:.15, q:8, d:i*.075})); tone({type:'sawtooth', f:110, f2:170, t:.4, v:.05, bp:500, q:3, a:.25}); },
+      atk:()=>{ noise({f:1100, t:.03, v:.26, q:4}); tone({f:260, f2:120, t:.12, v:.15}); noise({f:700, f2:1500, t:.3, v:.09, d:.03}); },
+      die:()=>{ many(6,i=>noise({f:R(1200,3000), t:.03, v:.14, q:6, d:i*.04})); tone({type:'sawtooth', f:240, f2:55, t:.4, v:.08, bp:600}); } },
+  };
+  Object.assign(lib, { good:()=>{ [784,1175,1568].forEach((f,i)=>tone({type:'triangle', f, t:.2, v:.09, d:i*.055})); }, deny2:()=>{ tone({type:'triangle', f:310, f2:180, t:.18, v:.12}); noise({f:1700, t:.04, v:.12, q:4}); } });
+  // cân độ to giữa các loài (đo bằng máy): rình rập nhỏ, báo đòn và ra đòn rõ hơn
+  const VG = {slime:{idle:1.2,tell:1.2,atk:5.56,die:2.57},limestone:{idle:6.62,tell:5.02,atk:2.0,die:2.61},shade:{idle:7.49,tell:2.43,atk:7.75,die:5.14},slug:{idle:1.36,tell:1.41,atk:2.16,die:1.89},spitter:{idle:0.88,tell:0.97,atk:2.84,die:3.59},jelly:{idle:0.72,tell:1.71,atk:6.23,die:1.81},iron:{idle:1.65,tell:4.44,atk:1.63,die:1.08,step:2.19},compass:{idle:1.35,tell:1.6,atk:7.12,die:4.54},digit:{idle:1.29,tell:1.06,atk:3.57,die:2.35,t1:5.11,t2:4.96,t3:3.89},setsq:{idle:9,tell:6.27,atk:6.59,die:2.45,stick:2.27},cell:{idle:0.84,tell:1.81,atk:4.7,die:2.98},virus:{idle:5.44,tell:3.48,atk:2.0,die:9},bacter:{idle:6.76,tell:7.1,atk:5.13,die:9}};
+  // phát một tiếng tại vị trí: k = to nhỏ theo khoảng cách, pan = lệch trái phải
+  function voice(type, what, k, pan){ const f = VOX[type] && VOX[type][what]; if (!ac || muted || !f || k <= .02) return false; const g = ac.createGain(), out = sfxOut; g.gain.value = k*((VG[type]||{})[what]||1); let end = g; if (ac.createStereoPanner){ const p = ac.createStereoPanner(); p.pan.value = Math.max(-.85, Math.min(.85, pan||0)); g.connect(p); end = p; } end.connect(out); sfxOut = g; try { f(); } catch(e){ if (!VOX.err){ VOX.err = 1; console.error('voice', type, what, e); } } finally { sfxOut = out; } setTimeout(()=>{ try { end.disconnect(); } catch(e){} }, 2600); return true; }
   // tiếng nền liên tục (trượt tường, đẩy thùng, hơi nước)
   function loop(name, level, cfg){
     if (!ac) return;
@@ -1692,6 +1756,7 @@ const SFX = (() => {
     music(name, inten){ M.want = name; M.inten = inten || 1; if (ac && !M.bus) musInit(); },
     play(name, arg){ if (!ac || muted || !lib[name]) return; try { lib[name](arg); } catch(e){} },
     loop(name, level){ if (!ac) return; const C = {slide:{type:'bandpass',f:2600,q:2,v:.07}, belt:{type:'bandpass',f:180,q:3,v:.12}, gale:{type:'bandpass',f:600,q:.5,v:.08}, push:{type:'lowpass',f:260,v:.16}, steam:{type:'highpass',f:2800,v:.08}, wind:{type:'bandpass',f:900,q:.6,v:.05}, rain:{type:'highpass',f:1800,v:.03}, vinyl:{type:'bandpass',f:2400,q:.4,v:.008}, city:{type:'lowpass',f:220,v:.09}, rainin:{type:'lowpass',f:1400,v:.05}, waves:{type:'lowpass',f:480,v:.16}, fire:{type:'bandpass',f:700,q:.7,v:.035}, hiss:{type:'bandpass',f:4200,q:.25,v:.018}}[name]; loop(name, muted?0:level, C); },
+    voice,
     toggle(){ muted = !muted; try { localStorage.setItem('phongkin_mute', muted?'1':'0'); } catch(e){} if (master) master.gain.setTargetAtTime(muted?0:.55, now(), .02); if (muted) for (const k in loops) loops[k].g.gain.value = 0; },
     get muted(){ return muted; },
     setVol(){ if (!ac) return; if (sfxOut) sfxOut.gain.setTargetAtTime(SETS.sfx, now(), .03); if (M.bus && M.name && !M.fadeAt) M.bus.gain.setTargetAtTime(muted ? 0 : M.vol*SETS.mus, now(), .05); },
@@ -1713,7 +1778,7 @@ const ENEMY = {
   // quái phấn của các chương toán (phấn = CaCO₃: HCl làm tan)
   compass:   {w:28, h:38, hp:2, mass:1.2, speed:48},
   digit:     {w:26, h:28, hp:2, mass:1,   speed:0},
-  setsq:     {w:34, h:28, hp:1, mass:.6,  speed:110, fly:true},
+  setsq:     {w:34, h:28, hp:2, mass:.6,  speed:110, fly:true},
 };
 const CHALK = new Set(['compass','digit','setsq']);
 // quái sinh học (chương 6): tế bào nguyên phân, virus bay, vi khuẩn có thành tế bào
@@ -1790,7 +1855,7 @@ function hurtPlayer(n, fromX){
   if (p.hp <= 0 && !emberSave()) die();
 }
 function killEnemy(e, text){
-  e.dead = true; SFX.play('enemydie'); engKill();
+  e.dead = true; engKill();
   if (fung && fung.engaged && !fung.dead) corpses.push({x:e.x + e.w/2, y:e.y + e.h, t:0});
   if (e.type==='cell' && !e.gen2){   // NGUYÊN PHÂN: tế bào mẹ tách thành 2 tế bào con nhỏ hơn
     for (const sd of [-1, 1]) enemies.push({type:'cell', gen2:true, x:e.x + e.w/2 - 10 + sd*10, y:e.y + e.h - 16, w:20, h:16, vx:sd*120, vy:-260, hp:1, armor:0, mass:.6, dir:sd, t:Math.random()*3, hurtT:.3, ground:false, home:{...e.home}, fly:false, n:3, turnT:0});
@@ -3799,7 +3864,8 @@ function updateCombat(dt){
     e.turnT = (e.turnT||0) - dt;
     // chỉ đuổi khi Bấc ở gần cùng độ cao; quay đầu có độ trễ và vùng chết → hết lắc qua lắc lại khi Bấc đứng trên cao
     const reach = Math.abs(dy) < 70, face = (want)=>{ if (Math.abs(dx) > 26 && want !== e.dir && e.turnT <= 0){ e.dir = want; e.turnT = .55; } };
-    if (CHALK.has(e.type) && dist < 320) showTip('chalk', ['X','F'], 'Quái phấn: phấn là CaCO₃ nên ném HCl là tan. Hoặc giẫm lên đầu, hoặc lướt xuyên qua.', null, 8);
+    foeTick(e, dt, dx, dy, dist, reach); if (e.dead) continue;
+    if (CHALK.has(e.type) && dist < 320) showTip('chalk', ['X','F'], 'Quái phấn: phấn là CaCO₃ nên ném HCl là tan. Không có lọ thì chờ lúc nó hở.', null, 8);
     if (e.type==='setsq'){ updateSetSquare(e, dt, dx, dy, dist); if (e.dead) continue; }
     else if (e.type==='jelly'){ // sứa hydro: nổi nhờ lực đẩy Archimedes, trôi chậm về phía Bấc
       e.vx += (clamp(dx*1.5, -1, 1)*ENEMY.jelly.speed*(dist<320?1:0) - e.vx)*Math.min(1,dt*1.2);
@@ -3811,13 +3877,13 @@ function updateCombat(dt){
       e.dir = Math.sign(dx)||1; e.vy = Math.min(FALL_MAX, e.vy + G*dt); entMove(e, 0, e.vy*dt);
       if (dist < 420 && e.t > 2.4){
         e.t = 0; const sx = ex, sy = e.y+4, t = .95, g = 900;
-        blobs.push({x:sx, y:sy, vx:(p.x+11-sx)/t, vy:(p.y+17-sy-.5*g*t*t)/t, g, r:6, acid:true}); SFX.play('blob'); e.shot = 1;
+        blobs.push({x:sx, y:sy, vx:(p.x+11-sx)/t, vy:(p.y+17-sy-.5*g*t*t)/t, g, r:6, acid:true, src:e}); foeVox(e,'atk'); e.shot = 1;
       }
-      e.tell = dist < 420 && e.t > 1.95;
+      e.tell = dist < 420 && e.t > 1.8;
     } else if (e.fly){ // bóng mực: bay lượn, đuổi theo, xuyên tường
       const sp = ENEMY.shade.speed * (dist < 300 ? 1 : .3);
       e.vx += (clamp(dx/60, -1, 1)*sp - e.vx)*Math.min(1,dt*2); e.vy = Math.sin(e.t*2.4)*40 + clamp((p.y+10-ey)/60, -1, 1)*sp*.5*(dist<300?1:0);
-      e.x += e.vx*dt; e.y += e.vy*dt; if (Math.abs(e.vx) > 15) e.dir = Math.sign(e.vx);
+      foeFly(e, dt, dx, dy, dist); e.x += e.vx*dt; e.y += e.vy*dt; if (Math.abs(e.vx) > 15) e.dir = Math.sign(e.vx);
       // ánh sáng đèn dầu làm tan bóng mực
       for (const k of litLamps){ const [lx,ly] = k.split(',').map(Number); if (Math.hypot(lx*T+T/2-ex, ly*T-ey) < LIGHT_R){ e.burn = (e.burn||0) + dt; e.vx -= Math.sign(lx*T+T/2-ex)*300*dt; } }
       if (e.burn > .45){ killEnemy(e, 'ánh sáng xua tan bóng mực'); continue; }
@@ -3825,19 +3891,19 @@ function updateCombat(dt){
       e.vy = Math.min(FALL_MAX, e.vy + G*dt);
       if (e.knock <= 0){
         const D = ENEMY[e.type];
-        if (e.type==='slime' && e.ground && dist < 180 && e.t > 1.1 && Math.abs(dy) < 110){ e.t = 0; face(Math.sign(dx)||e.dir); e.vy = -430; e.vx = e.dir*150; SFX.play('squish'); }
-        else if ((e.type==='limestone'||e.type==='iron') && e.ground && dist < 210 && e.t > 3 && reach){ e.t = 0; face(Math.sign(dx)||e.dir); e.charging = 1; }
-        else if (e.type==='slug' && e.ground && dist < 220 && reach){ face(Math.sign(dx)||e.dir); }
+        if (e.type==='slime' && e.ground && dist < 180 && e.t > 1.4 && Math.abs(dy) < 110){ e.leapt = true; e.t = 0; face(Math.sign(dx)||e.dir); e.vy = -430; e.vx = e.dir*150; foeVox(e,'atk'); }
+        else if ((e.type==='limestone'||e.type==='iron') && e.ground && dist < 210 && e.t > 3 && reach){ e.t = 0; face(Math.sign(dx)||e.dir); foeWind(e); }
+        else if (e.type==='slug' && e.ground && dist < 220 && reach && !e.suck){ face(Math.sign(dx)||e.dir); }
         else if (e.type==='compass' && e.ground){ updateCompass(e, dt, dx, dy, reach, face); }
         else if (e.type==='digit' && e.ground && e.vy >= 0){ updateDigit(e, dt, dx, dy, dist, face); }
         e.charging = Math.max(0, (e.charging||0) - dt);
         if (e.swing && e.ground) e.vx = 0;
         if (e.ground && !(e.type==='slime' && e.vy<0) && !(e.type==='digit') && !(e.swing)){
-          const spd = e.charging>0 ? 120 : D.speed;
+          const spd = foeSpd(e, D);
           // quay đầu khi gặp tường hoặc mép vực
           const ahead = e.dir>0 ? e.x+e.w+2 : e.x-2, below = Math.floor((e.y+e.h+4)/T);
-          if (!solid(Math.floor(ahead/T), below) || solid(Math.floor(ahead/T), Math.floor((e.y+e.h/2)/T))){ e.dir *= -1; e.turnT = .8; }
-          e.vx = e.dir*spd;
+          if (!solid(Math.floor(ahead/T), below) || solid(Math.floor(ahead/T), Math.floor((e.y+e.h/2)/T))){ if (solid(Math.floor(ahead/T), Math.floor((e.y+e.h/2)/T))) foeCrash(e); e.dir *= -1; e.turnT = .8; }
+          e.vx = e.stunT > 0 ? 0 : e.dir*spd;
         }
       } else e.vx *= Math.pow(.2, dt);
       entMove(e, e.vx*dt, e.vy*dt);
@@ -3848,7 +3914,8 @@ function updateCombat(dt){
     // va chạm với Bấc: giẫm từ trên xuống, lướt, hoặc bị thương
     if (ov(p, e)){
       const fromAbove = p.vy > 60 && (p.y+p.h) - e.y < 16;
-      if (fromAbove) stomp(e);
+      if (foeTouch(e, fromAbove ? 'stomp' : p.dashT>0 ? 'dash' : 'body', ex)) {}
+      else if (fromAbove) stomp(e);
       else if (p.dashT>0){ if (!p.dashHit.has(e)){ p.dashHit.add(e); if (e.type==='jelly') popJelly(e); else if (e.type==='iron') dashImpact(e, false, true); else dashImpact(e, false); } }
       else if (p.invT<=0) hurtPlayer(1, ex);
     }
@@ -3858,7 +3925,7 @@ function updateCombat(dt){
   // cục mực / giọt axit của boss
   for (const b of blobs){
     b.vy += b.g*dt; b.x += b.vx*dt; b.y += b.vy*dt;
-    if (Math.hypot(b.x-(p.x+11), b.y-(p.y+17)) < b.r+12){ b.dead = true; hurtPlayer(1, b.x); }
+    if (b.back) foeReturn(b); else if (Math.hypot(b.x-(p.x+11), b.y-(p.y+17)) < b.r+(p.dashT>0 && b.src ? 24 : 12)){ if (!foeParry(b)){ b.dead = true; hurtPlayer(1, b.x); } }
     if (b.y > RH || solid(Math.floor(b.x/T), Math.floor(b.y/T))){ b.dead = true; for (let i=0;i<6;i++) parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*160,vy:-Math.random()*160,a:Math.random()*6,va:4,l:3,life:.4}); }
   }
   blobs = blobs.filter(b=>!b.dead);
@@ -4308,27 +4375,28 @@ function drawIron(e, hit){
 // ===== QUÁI PHẤN (chương toán) =====
 // Com-pa: cắm kim, quét đầu bút chì thành cung tròn bán kính r; nét phấn còn lại một lúc
 function updateCompass(e, dt, dx, dy, reach, face){
+  if (e.stunT > 0) return;
   const S0 = .5, S1 = .55, R = 66;
-  if (!e.swing && reach && Math.abs(dx) < R+20 && e.t > 1.6){ face(Math.sign(dx)||e.dir); e.swing = {t:0, dir:e.dir}; e.t = 0; SFX.play('swoosh'); }
+  if (!e.swing && reach && Math.abs(dx) < R+20 && e.t > 1.6){ face(Math.sign(dx)||e.dir); e.swing = {t:0, dir:e.dir}; e.t = 0; }
   if (e.swing){ const w = e.swing; w.t += dt;
     if (w.t > S0){ const q = Math.min(1, (w.t-S0)/S1), a = Math.PI + q*Math.PI;   // từ sau lưng, vòng qua đỉnh, xuống phía trước
       const px0 = e.x+e.w/2, py0 = e.y+e.h-4, tx = px0 + Math.cos(a)*R*w.dir, ty = py0 + Math.sin(a)*R;
       w.tip = {x:tx, y:ty}; w.a = a;
       if (Math.hypot(tx-(player.x+11), ty-(player.y+17)) < 18 && player.invT<=0 && player.dashT<=0) hurtPlayer(1, tx); }
-    if (w.t > S0+S1+.35){ e.chalk = {x:e.x+e.w/2, y:e.y+e.h-4, dir:w.dir, life:1.2}; e.swing = null; } }
+    if (w.t > S0+S1){ foeStun(e, .85); e.t = 0; e.chalk = {x:e.x+e.w/2, y:e.y+e.h-4, dir:w.dir, life:1.2}; e.swing = null; } }
   if (e.chalk){ e.chalk.life -= dt; if (e.chalk.life <= 0) e.chalk = null; }
 }
 // Số Nhảy: đếm ngược 3·2·1, mỗi lần nhảy xa hơn (cấp số cộng), tới 0 thì lao mạnh
 function updateDigit(e, dt, dx, dy, dist, face){
   e.vx *= Math.pow(.001, dt);
-  if (e.t < .85) return;
+  if (e.t < .85/(e.fast||1)) return;
   const chase = dist < 340 && Math.abs(dy) < 160;
   if (chase) face(Math.sign(dx)||e.dir); else if (Math.random() < .3) e.dir = -e.dir;
   const ahead = e.x + e.w/2 + e.dir*T;
   if (!solid(Math.floor(ahead/T), Math.floor((e.y+e.h+4)/T)) && e.n > 0) e.dir = -e.dir;   // không tự nhảy xuống vực khi chưa tới cú lao
   e.t = 0;
-  if (e.n <= 0){ e.vy = -560; e.vx = e.dir*(chase ? 330 : 160); e.n = 3; SFX.play('jump'); popups.push({x:e.x+e.w/2, y:e.y-12, text:'0!', life:.6}); }
-  else { e.vy = -360; e.vx = e.dir*(chase ? 70 + (4-e.n)*55 : 60); e.n--; SFX.play('squish'); }
+  if (e.n <= 0){ e.vy = -560; e.vx = e.dir*(chase ? 330 : 160); e.n = 3; e.leap = true; e.told = false; foeVox(e,'atk'); popups.push({x:e.x+e.w/2, y:e.y-12, text:'0!', life:.6}); }
+  else { e.vy = -360; e.vx = e.dir*(chase ? 70 + (4-e.n)*55 : 60); foeVox(e,'t'+(4-e.n)); e.n--; }
   e.sq = 1;
 }
 // Ê-ke bay: lượn phía trên, canh đường chéo 45° rồi bổ nhào
@@ -4339,10 +4407,11 @@ function updateSetSquare(e, dt, dx, dy, dist){
     const tx = dist < 420 ? hx : e.home.x + Math.sin(e.t*.6)*80, ty = dist < 420 ? hy : e.home.y - 40 + Math.sin(e.t*1.4)*12;
     e.vx += (clamp((tx-e.x-e.w/2)/50, -1, 1)*sp - e.vx)*Math.min(1, dt*2.5); e.vy += (clamp((ty-e.y-e.h/2)/50, -1, 1)*sp*.8 - e.vy)*Math.min(1, dt*2.5);
     if (Math.abs(e.vx) > 20) e.dir = Math.sign(e.vx);
-    if (dist < 330 && dy > 60 && Math.abs(Math.abs(dx) - dy) < 70 && e.t > 2){ e.dive = {t:0, dir:Math.sign(dx)||1}; e.dir = e.dive.dir; e.vx = e.vy = 0; SFX.play('pulse'); }
+    if (dist < 330 && dy > 60 && Math.abs(Math.abs(dx) - dy) < 70 && e.t > 2){ e.dive = {t:0, dir:Math.sign(dx)||1}; e.dir = e.dive.dir; e.vx = e.vy = 0; }
   } else { const d = e.dive; d.t += dt;
     if (d.t < .55){ e.vx = -d.dir*20; e.vy = -30; }                     // giật lùi lấy đà (báo trước)
-    else if (d.t < 1.25 && !d.hit){ e.vx = d.dir*420; e.vy = 420; if (solid(Math.floor((e.x+e.w/2)/T), Math.floor((e.y+e.h)/T))){ d.hit = true; dust(e.x+e.w/2, e.y+e.h, 6); SFX.play('boxland'); } }
+    else if (d.t < 1.25 && !d.hit){ e.vx = d.dir*420; e.vy = 420; if (solid(Math.floor((e.x+e.w/2)/T), Math.floor((e.y+e.h)/T))){ d.hit = true; d.t = .9; foeStun(e, 1.2); foeVox(e,'stick'); shakeT = Math.max(shakeT, .1); dust(e.x+e.w/2, e.y+e.h, 6); } }
+    else if (e.stunT > 0){ e.vx = e.vy = 0; d.t = 1.3; }
     else { e.vx *= .9; e.vy = -150; if (d.t > 2){ e.dive = null; e.t = 0; } } }
   e.x += e.vx*dt; e.y += e.vy*dt;
 }
@@ -4476,7 +4545,7 @@ function updateEnemyAnim(e, dt){
   e.shot = Math.max(0, (e.shot||0) - dt*3);
   const ex = e.x+e.w/2, fy = e.y+e.h;
   e.crouch = 0;
-  if (e.type==='slime' && e.ground){ const dist = Math.hypot(ENEMY_LOOK.x-ex, ENEMY_LOOK.y-(e.y+e.h/2)); if (dist < 180 && e.t > .8) e.crouch = Math.min(1, (e.t-.8)/.3); }
+  if (e.type==='slime' && e.ground){ const dist = Math.hypot(ENEMY_LOOK.x-ex, ENEMY_LOOK.y-(e.y+e.h/2)); if (dist < 180 && e.t > .9) e.crouch = Math.min(1, (e.t-.9)/.4); }
   e.dropT = (e.dropT||0) - dt;
   if (e.dropT <= 0 && e.ground){
     if (e.type==='slime'){ decals.push({x:ex+(Math.random()-.5)*14, y:fy, r:2.5+Math.random()*2, life:2.2, type:'acid'}); e.dropT = .5; }
@@ -10741,8 +10810,8 @@ function hubFit(x,y,w,h,dt){ hubGrid(Object.keys(OUTFIT),x,y,w,h,150,1.1,(k,X,Y,
   const k = HUB.sel.fit, c = OUTFIT[k]; if (!c) return null; const own = META.outfits.includes(k); return {title:own ? c.name : 'Trang phục chưa mở', sub:own ? 'Trang phục' : 'Cách nhận', col:(c.f||['','#ff9a2e'])[1], lines:[own ? c.note : c.how+'.', own ? 'Chỉ đổi màu lửa và khăn, không đổi sức mạnh.' : ''], b1:!own ? {label:'Chưa có'} : META.outfit===k ? {label:'Đang mặc'} : {label:'Mặc', fn:()=>{ META.outfit = k; saveMeta(); SFX.play('swoosh'); }}}; }
 const BEASTS = [...BESTIARY, {type:'cell',name:'Tế Bào Mực',sci:'màng lipit, biết nguyên phân',weak:'lọ bất kỳ, rồi hạ nốt hai tế bào con'},{type:'virus',name:'Virus Bay',sci:'vỏ capsid bọc ADN',weak:'lọ bất kỳ làm biến tính vỏ · lướt'},{type:'bacter',name:'Vi Khuẩn',sci:'thành tế bào peptiđôglican',weak:'2 lọ · giẫm · lướt'}];
 function hubBeast(x,y,w,h,dt){ if (!HUB.beasts) HUB.beasts = {t:0, list:BEASTS.map(b=>{ const D = ENEMY[b.type] || {w:30,h:26,hp:1}; return {...b, e:{type:b.type,x:0,y:0,w:D.w,h:D.h,vx:0,vy:0,hp:D.hp,armor:D.armor||0,dir:1,t:Math.random()*3,ground:!D.fly,fly:!!D.fly,hurtT:0,walk:0,n:3,turnT:0,home:{x:0,y:0}}}; })}; const sv = bestiary; bestiary = HUB.beasts; try { updateBestiary(dt); } finally { bestiary = sv; }
-  hubGrid(BEASTS.map(b=>b.type),x,y,w,h,130,.86,(k,X,Y,W,H)=>{ const it = HUB.beasts.list.find(q=>q.type===k), e = it.e, n = META.kills[k]||0, z = Math.min(W/70,H/62,H*.68/(it.e.h+(it.e.fly?8:0)+({compass:16,digit:18,spitter:26}[k]||8))); ctx.save(); ctx.beginPath(); ctx.rect(X,Y,W,H); ctx.clip(); ctx.translate(X+W/2,Y+H*.76); ctx.scale(z*.9,z*.9); e.x = -e.w/2; e.y = e.fly ? -e.h-8 : -e.h; ENEMY_LOOK = {x:Math.sin(clock)*50,y:-20}; if (n) drawEnemy(e); else silhouette(()=>drawEnemy(e),'#3a2c40'); ctx.restore(); fitName(n ? it.name : '???',X+W/2,Y+H-11,W,n ? HC.fg : '#8a7480'); if (n) htxt('×'+n,X+W-8,Y+17,12,HC.gold,'right',700); });
-  const it = BEASTS.find(q=>q.type===HUB.sel.beast); if (!it) return null; const n = META.kills[it.type]||0; return {title:n ? it.name : 'Chưa gặp', sub:n ? `Đã hạ ${n}` : 'Quái vật', col:'#a8d86a', lines:n ? ['Bản chất: '+it.sci, 'Cách hạ: '+it.weak] : ['Hạ một con để ghi nó vào sổ.'], b1:{label:`Tổng cộng đã hạ ${META.total}`}}; }
+  hubGrid(BEASTS.map(b=>b.type),x,y,w,h,130,.86,(k,X,Y,W,H)=>{ const it = HUB.beasts.list.find(q=>q.type===k), e = it.e, n = META.kills[k]||0, seen = foeMet(k), z = Math.min(W/70,H/62,H*.68/(it.e.h+(it.e.fly?8:0)+({compass:16,digit:18,spitter:26}[k]||8))); ctx.save(); ctx.beginPath(); ctx.rect(X,Y,W,H); ctx.clip(); ctx.translate(X+W/2,Y+H*.76); ctx.scale(z*.9,z*.9); e.x = -e.w/2; e.y = e.fly ? -e.h-8 : -e.h; ENEMY_LOOK = {x:Math.sin(clock)*50,y:-20}; if (seen) drawEnemy(e); else silhouette(()=>drawEnemy(e),'#3a2c40'); ctx.restore(); fitName(seen ? it.name : '???',X+W/2,Y+H-11,W,seen ? HC.fg : '#8a7480'); if (n) htxt('×'+n,X+W-8,Y+17,12,HC.gold,'right',700); });
+  const it = BEASTS.find(q=>q.type===HUB.sel.beast); if (!it) return null; const n = META.kills[it.type]||0; const G1 = FOE_GUIDE[it.type]; return {title:foeMet(it.type) ? it.name : 'Chưa gặp', sub:n ? `Đã hạ ${n} · tổng ${META.total}` : foeMet(it.type) ? 'Đã gặp, chưa hạ' : 'Quái vật', col:'#a8d86a', lines:foeMet(it.type) ? ['Bản chất: '+it.sci, 'Tiếng: '+G1[0], 'Cách hạ: '+G1[1], G1[2]] : ['Gặp nó một lần để ghi vào sổ.'], b1:foeMet(it.type) ? {label:'Nghe tiếng', fn:()=>foeListen(it.type)} : {label:'Chưa gặp'}}; }
 function hubDuel(x,y,w,h){ const list = [['rush','Liên hoàn boss',`Hạ mọi boss đã gặp, liền một mạch. Giữa hai trận chỉ hồi 2 máu.`,bossDone()>=2,'Hạ ít nhất 2 boss',META.rush ? 'Kỷ lục '+fmtT(META.rush) : 'Chưa có kỷ lục','#ff5a60'],['pit','Hố Vô Tận','Quái tới theo đợt không dứt. Cứ 2 đợt được chọn một phước lành, mất khi rời hố.',did('Thế giới Sa Ngã'),'Qua Thế giới Sa Ngã',META.pit ? `Kỷ lục ${META.pit} đợt` : 'Chưa có kỷ lục','#c04bff'], ...BOSSES.map(n=>['b:'+n,BOSS_NAME[n],'Tái đấu từ đầu trận, đầy máu.',did(n),'Hạ boss này trong cốt truyện',META.bossT[n] ? 'Kỷ lục '+fmtT(META.bossT[n]) : 'Chưa có kỷ lục','#e8a04a'])];
   hubGrid(list.map(q=>q[0]),x,y,w,h,210,.6,(k,X,Y,W,H)=>{ const q = list.find(z=>z[0]===k), on = q[3], s = k.startsWith('b:') ? SCN[k.slice(2)] : k==='pit' ? SCN['Hố Vô Tận'] : [['#2a0a1a','#8a1f30','#ff7a4a']]; if (on){ const g = ctx.createLinearGradient(X,Y,X+W,Y+H); g.addColorStop(0,s[0][0]); g.addColorStop(1,mixc(s[0][1],'#140b1f',.35)); ctx.fillStyle = g; ctx.fillRect(X,Y,W,H); } const R = Math.min(W,H)*.2, X0 = X+W/2, Y0 = Y+H*.42; for (const m of [-1,1]){ ctx.beginPath(); ctx.moveTo(X0+m*R*.5,Y0-R*.6); ctx.quadraticCurveTo(X0+m*R*1.7,Y0-R*.8,X0+m*R*1.35,Y0-R*2); ctx.quadraticCurveTo(X0+m*R*.8,Y0-R*1.1,X0+m*R*.2,Y0-R*.85); ctx.fillStyle = on ? '#f0d9b4' : '#4a3b48'; ctx.fill(); } ctx.beginPath(); ctx.arc(X0,Y0,R,0,7); ctx.fillStyle = on ? '#150c20' : '#2a1f2e'; ctx.fill(); ctx.strokeStyle = on ? q[6] : '#4a3b48'; ctx.lineWidth = 2.5; ctx.stroke(); if (k==='pit') htxt('∞',X0,Y0+8,24,on?q[6]:'#6a5866','center',700); else if (k==='rush') htxt('×'+bossDone(),X0,Y0+6,16,on?q[6]:'#6a5866','center',700); else for (const m of [-1,1]){ ctx.fillStyle = on ? q[6] : '#6a5866'; ctx.beginPath(); ctx.ellipse(X0+m*R*.38,Y0,R*.36,R*.13,-m*.5,0,7); ctx.fill(); } fitName(on ? q[1] : k.startsWith('b:') ? '???' : q[1],X0,Y+H-12,W,on ? HC.fg : '#a08c98'); });
   const q = list.find(z=>z[0]===HUB.sel.duel); if (!q) return null; const k = q[0]; return {title:q[3] || !k.startsWith('b:') ? q[1] : '???', sub:'Thử thách', col:q[6], lines:q[3] ? [q[2], q[5], 'Cốt truyện được giữ nguyên, rời ra là về đúng chỗ cũ.'] : ['Mở khi: '+q[4]+'.'], b1:q[3] ? {label:'Vào thử thách', fn:()=>enterMode(k==='pit' ? {k:'pit'} : k==='rush' ? {k:'boss',list:BOSSES.filter(did)} : {k:'boss',list:[k.slice(2)]})} : {label:'Chưa mở'}}; }
@@ -11391,6 +11460,127 @@ drawAchPanel = () => { const W = innerWidth, H = innerHeight, ids = Object.keys(
 for (const f of ['L','S']){ const o = f==='L' ? drawBossLine : drawStunBanner, g = () => { const i = INK, p = PAPER; INK = UI.bg; PAPER = UI.ink; try { o(); } finally { INK = i; PAPER = p; } }; if (f==='L') drawBossLine = g; else drawStunBanner = g; }
 
 if (document.fonts) for (const f of [`700 40px ${DISP}`,`400 16px ${HAND}`,`400 14px ${FONT}`,`600 14px ${FONT}`,`700 14px ${FONT}`,`900 34px ${FONT}`]) document.fonts.load(f,'Phòng Kín ạếữ').catch(()=>{});
+
+// ===== ĐỐI PHÓ TỪNG CON (v95): mỗi loài một sơ hở. Đúng cách thì hạ ngay và được thưởng mực; sai cách vẫn mòn dần nhưng bị phản đòn =====
+const FOE_INK = 18; let voxT = 0, foeSplash = null;
+const FOE_GUIDE = {
+  slime:['Ọc ạch, rít khi thu mình.','NaOH, hoặc lướt lúc nó đang nhảy.','Đừng giẫm: nó tách làm hai.'],
+  slug:['Nhớp nháp, miệng xoáy.','HCl, hoặc lướt vào từ phía sau lưng.','Đừng đánh trước mặt: bị hút mất mực.'],
+  limestone:['Đá nghiến, răng va lập cập.','HCl phá vỏ, hoặc dụ nó húc tường cho nứt vỏ.','Đừng lướt vào vỏ: bị bật lại.'],
+  spitter:['Nuốt ực rồi phụt.','NaOH đúng lúc nắp mở, hoặc lướt vào viên axit để trả lại.','Đừng giẫm khi nắp mở: bị cắn.'],
+  shade:['Thì thầm, rồi hít một hơi.','Ánh sáng, hoặc lướt lúc nó hiện rõ để cắn.','Đừng đánh khi nó còn mờ: đòn xuyên qua.'],
+  jelly:['Ngân như thuỷ tinh.','Lướt xuyên qua để châm lửa rồi chạy xa, hoặc dụ tới đèn.','Đừng đứng gần: vụ nổ trúng cả bạn.'],
+  iron:['Xích kéo, bước chân nặng.','Giẫm từ 4 ô trở lên, hoặc H₂SO₄ đặc.','Đừng giẫm từ thấp: gai đâm.'],
+  compass:['Cạch cạch, phấn rít trên bảng.','HCl, hoặc đứng sát chân trụ, đợi quét xong rồi lướt.','Đừng đứng đúng tầm bút, đừng đánh lúc nó đang quét.'],
+  digit:['Ba tiếng gõ cao dần, rồi lao.','HCl, hoặc đánh ngay khi nó vừa đáp sau cú lao.','Đừng đánh sớm: nó đếm lại, nhanh hơn.'],
+  setsq:['Cưa thép, rít khi bổ xuống.','HCl, hoặc né cho lưỡi cắm xuống đất rồi đánh.','Đừng chạm lúc nó đang bổ: bị cưa.'],
+  cell:['Tim đập.','Hạ tế bào mẹ, rồi hạ cả hai con liền nhau.','Đừng để sót một con: nó lớn lại.'],
+  virus:['Vo ve như muỗi.','Hạ nó trước khi bám vào tế bào.','Đừng để nó bám: nó sinh thêm virus.'],
+  bacter:['Lách tách, răng va.','Hai lọ, hoặc giẫm nứt lưng rồi lướt.','Đừng để yên quá lâu: nó nhân đôi.'],
+};
+if (!META.met) META.met = {};
+const foeMet = k => !!(META.kills[k] || META.met[k]);
+function foeVox(e, what){ const dx = e.x+e.w/2-(player.x+11), dy = e.y+e.h/2-(player.y+17), d = Math.hypot(dx,dy); return SFX.voice(e.type, what, clamp(1.15-d/620,0,1), dx/420); }
+const foePop = (e,text,big) => popups.push({x:e.x+e.w/2, y:e.y-14, text, life:big ? 1.5 : 1.3, big});
+function foeTell(e, dur=.5, mute){ e.tellK = dur; if (!mute) foeVox(e,'tell'); }
+function foeStun(e, s){ e.stunT = Math.max(e.stunT||0, s); e.charging = 0; e.windT = 0; }
+// đang hở: vẽ dấu vàng quanh thân cho người chơi tắt tiếng
+function foeOpen(e){ if (e.stunT > 0) return true; switch (e.type){ case 'slime': return !e.gen2 && !e.ground && e.leapt; case 'shade': return e.bite > 0; case 'spitter': return !!e.tell || e.shot > .15; } return false; }
+function foeReward(e){ mana = Math.min(MANA_MAX, mana+FOE_INK); SFX.play('good'); popups.push({x:e.x+e.w/2, y:e.y-32, text:`đúng cách! +${FOE_INK} mực`, life:1.3}); ripples.push({x:e.x+e.w/2, y:e.y+e.h/2, r:12, life:.4}); }
+function foePerfect(e, text){ e.perfect = true; e.hp = 0; player.canDash = true; shakeT = Math.max(shakeT,.14); killEnemy(e, text); foeReward(e); }
+function foeChip(e, n, text){ e.chip = (e.chip||0)+1; e.hurtT = .22; SFX.play('deny2'); if (text) foePop(e,text); if (e.chip >= n){ e.chip = 0; return true; } return false; }
+function foeHurt(e, text){ e.hp--; e.hurtT = .3; SFX.play('enemyhit'); if (e.hp <= 0) killEnemy(e, text||null); }
+function foeUp(e){ const p = player; p.vy = -520; p.springT = 0; p.canDash = true; p.y = e.y-p.h-1; p.apexY = p.y+p.h; p.sx = .8; p.sy = 1.2; SFX.play('stomp'); dust(p.x+11,p.y+p.h,6); }
+function foeBack(){ const p = player; p.vx = -p.dashDir*320; p.vy = -220; p.dashT = 0; p.lock = .18; shakeT = Math.max(shakeT,.12); SFX.play('clank'); }
+function foeKid(e, o){ const k = Object.assign({type:e.type, x:e.x, y:e.y, w:e.w, h:e.h, vx:0, vy:-260, hp:1, armor:0, mass:e.mass||1, dir:1, t:Math.random(), hurtT:.3, ground:false, home:{...e.home}, fly:!!e.fly, n:3, turnT:0, wave:e.wave}, o); enemies.push(k); return k; }
+// Va chạm giữa Bấc và quái. Trả về true nếu đã xử lý xong ở đây.
+function foeTouch(e, how, ex){
+  const p = player, T1 = e.type;
+  if (how==='body') return e.stunT > 0 || (T1==='shade' && !(e.bite > 0)) || (T1==='jelly' && e.fuse > 0);
+  if (how==='dash'){ if (p.dashHit.has(e)) return false; const done = v => { p.dashHit.add(e); return v; };
+    switch (T1){
+      case 'slime': if (foeOpen(e)){ foePerfect(e,'vỡ giữa không trung'); return done(true); } return false;
+      case 'shade': if (e.bite > 0){ foePerfect(e,'chém đúng lúc nó hiện hình'); return done(true); } if (foeChip(e,3,'đòn xuyên qua: đợi nó hiện hình')) killEnemy(e,null); return done(true);
+      case 'slug': if (p.dashDir===e.dir){ foePerfect(e,'đánh từ phía sau'); return done(true); } mana = Math.max(0,mana-15); manaFlash = .4; foeBack(); foeVox(e,'atk'); foePop(e,'bị hút mất mực: vòng ra sau lưng!'); e.front = (e.front||0)+1; if (e.front >= 2){ e.front = 0; foeHurt(e); } return done(true);
+      case 'jelly': if (!e.fuse){ e.fuse = .55; foeVox(e,'tell'); foePop(e,'bén lửa: chạy!',true); } return done(true);
+      case 'limestone': if (e.armor > 0 && e.stunT > 0){ e.armor = 0; e.hurtT = .3; foeBack(); foeVox(e,'atk'); co2(e.x+e.w/2,e.y); foePop(e,'vỏ vỡ toang!',true); return done(true); } if (e.armor > 0){ const c = foeChip(e,3); p.dashHit.add(e); dashImpact(e,false); if (c){ e.armor--; foePop(e,'vỏ rạn thêm một lớp'); } return true; } return false;
+      case 'compass': if (e.stunT > 0){ foePerfect(e,'gãy trục khi vừa quét xong'); return done(true); } if (e.swing){ foeBack(); foePop(e,'đang quét: đợi nó xong'); if (foeChip(e,2)) foeHurt(e); return done(true); } return false;
+      case 'digit': if (e.stunT > 0){ foePerfect(e,'trúng lúc vừa đáp'); return done(true); } foeEarly(e); return false;
+      case 'setsq': if (e.stunT > 0){ foePerfect(e,'lưỡi còn mắc trong đất'); return done(true); } if (e.dive && e.dive.t > .55 && !e.dive.hit){ p.dashT = 0; hurtPlayer(1,ex); foePop(e,'bị cưa: né cho nó cắm xuống đất'); return done(true); } return false;
+      case 'bacter': if (e.stunT > 0){ foePerfect(e,'vỡ thành peptiđôglican'); return done(true); } return false;
+    } return false; }
+  switch (T1){   // giẫm
+    case 'slime': if (!e.gen2 && e.hp > 0){ foeUp(e); e.dead = true; foeVox(e,'atk'); for (const s of [-1,1]) foeKid(e,{gen2:true, w:Math.round(e.w*.66), h:Math.round(e.h*.66), x:e.x+e.w/2-e.w*.33+s*9, y:e.y+e.h*.3, vx:s*140, dir:s, knock:.35}); foePop(e,'giẫm làm nó tách đôi!'); return true; } return false;
+    case 'shade': if (e.bite > 0){ foeUp(e); foePerfect(e,null); return true; } return true;
+    case 'iron': { const drop = Math.max(0,(p.y+p.h)-(p.apexY ?? p.y+p.h)); if (drop < STOMP_IRON){ stomp(e); hurtPlayer(1,ex); foeVox(e,'step'); return true; } return false; }
+    case 'spitter': if (foeOpen(e)){ foeUp(e); foeVox(e,'atk'); hurtPlayer(1,ex); foePop(e,'nắp đang mở: bị cắn!'); return true; } return false;
+    case 'limestone': if (e.armor > 0){ foeUp(e); if (e.stunT > 0 || foeChip(e,3)){ e.armor--; e.hurtT = .3; foePop(e,e.armor > 0 ? 'vỏ nứt!' : 'vỏ vỡ toang!',true); } else foePop(e,'vỏ đá vôi quá cứng'); return true; } return false;
+    case 'compass': case 'digit': case 'setsq': if (e.stunT > 0){ foeUp(e); foePerfect(e,null); return true; }
+      if (T1==='setsq' && e.dive && e.dive.t > .55 && !e.dive.hit){ foeUp(e); hurtPlayer(1,ex); return true; } if (T1==='digit') foeEarly(e); return false;
+    case 'bacter': foeUp(e); if (e.stunT > 0){ foePerfect(e,null); return true; } foeHurt(e); if (!e.dead){ foeStun(e,1.6); foePop(e,'lưng nứt: lướt vào!',true); } return true;
+  } return false;
+}
+function foeEarly(e){ if (e.hp > 1){ e.n = 3; e.t = 0; e.fast = Math.min(1.6,(e.fast||1)+.25); foePop(e,'đánh sớm: nó đếm lại, nhanh hơn'); } }
+// Chạy mỗi khung cho từng con, trước phần di chuyển
+function foeTick(e, dt, dx, dy, dist, reach){
+  e.stunT = Math.max(0,(e.stunT||0)-dt); e.tellK = Math.max(0,(e.tellK||0)-dt); const T1 = e.type, front = dx*e.dir > 0;
+  if (dist < 300 && !META.met[T1]){ META.met[T1] = 1; metaDirty = true; }
+  if (dist < 250 && FOE_GUIDE[T1] && !tip && !tipQ.length) showTip('foe_'+T1, [], FOE_NAME(T1)+': '+FOE_GUIDE[T1][1]+' '+FOE_GUIDE[T1][2], null, 7);
+  // rình rập: thưa, mỗi lúc chỉ một con lên tiếng
+  e.voxT = (e.voxT ?? 1+Math.random()*3)-dt; if (e.voxT <= 0){ if (dist < 520 && voxT <= 0 && !(e.stunT > 0)){ if (foeVox(e,'idle')) voxT = .5; e.voxT = (T1==='cell' ? 1.6 : T1==='virus' ? 1.4 : 2.6)+Math.random()*2.6; } else e.voxT = .4; }
+  if (T1==='iron' && e.ground && Math.abs(e.walk-(e.stepW||0)) > 24){ e.stepW = e.walk; if (dist < 420) foeVox(e,'step'); }
+  if (e.stunT > 0){ if (!e.fly){ e.knock = Math.max(e.knock,dt*1.5); e.vx *= Math.pow(.02,dt); } return; }
+  switch (T1){
+    case 'slime': if (e.ground) e.leapt = false; if (e.ground && !e.gen2 && dist < 180 && e.t > .9 && e.t-dt <= .9) foeTell(e); break;
+    case 'jelly': if (e.fuse > 0){ e.fuse -= dt; if (e.fuse <= 0) explodeJelly(e); } break;
+    case 'spitter': { const on = dist < 420 && e.t > 1.7; if (on && !e.wasTell) foeTell(e,.6); e.wasTell = on; break; }
+    case 'slug': if (e.suck){ const s = e.suck; s.t += dt; if (s.t > .5){ if (!s.on){ s.on = true; foeVox(e,'atk'); } if (front && reach && Math.abs(dx) < 150 && player.dashT <= 0 && !player.wall) moveX(player,-Math.sign(dx)*105*dt); if (Math.random() < dt*30) parts.push({x:e.x+e.w/2+e.dir*(60+Math.random()*70), y:e.y+4+Math.random()*10, vx:-e.dir*260, vy:0, a:0, va:0, l:4, life:.28}); } if (s.t > 1.4){ e.suck = null; e.t = 0; } }
+      else if (e.ground && front && reach && Math.abs(dx) < 130 && e.t > 2.2){ e.suck = {t:0}; foeTell(e); } break;
+    case 'compass': if (e.swing){ const w = e.swing; if (!w.s0){ w.s0 = 1; foeTell(e,.45); } if (w.t > .5 && !w.s1){ w.s1 = 1; foeVox(e,'atk'); } } break;
+    case 'digit': if (e.leap && e.ground && e.t > .1){ e.leap = false; e.t = 0; foeStun(e,1); foePop(e,'hụt chân'); } else if (e.n <= 0 && e.ground && !e.told){ e.told = true; foeTell(e,.6,true); } break;
+    case 'setsq': if (e.dive){ const d = e.dive; if (!d.s0){ d.s0 = 1; foeTell(e,.5); } if (d.t > .55 && !d.s1){ d.s1 = 1; foeVox(e,'atk'); } } break;
+    case 'cell': if (e.gen2 && e.kin && !e.kin.grown){ const K = e.kin; if (K.n===1){ K.t += dt; if (K.t > 3.6 && !K.w){ K.w = 1; foeTell(e,.8); foePop(e,'nó đang lớn lại!'); } if (K.t > 4.6){ K.grown = true; e.gen2 = false; e.noSplit = true; const D = ENEMY.cell; e.x -= (D.w-e.w)/2; e.y -= D.h-e.h; e.w = D.w; e.h = D.h; e.hp = D.hp; foeVox(e,'atk'); } } } break;
+    case 'bacter': if (!e.kidB && dist < 460){ e.age = (e.age||0)+dt; if (e.age > 11 && enemies.filter(q=>q.type==='bacter' && !q.dead).length < 5){ e.kidB = true; const k = foeKid(e,{hp:1, kidB:true, vx:-e.dir*110, dir:-e.dir, knock:.35}); foeVox(e,'atk'); foePop(e,'nhân đôi!'); k.t = 0; } } break;
+  }
+  // lấy đà rồi húc (giáp đá vôi, rùa sắt, vi khuẩn)
+  if (e.windT > 0){ e.windT -= dt; if (e.windT <= 0){ e.charging = T1==='bacter' ? .5 : 1.1; e.t = 0; foeVox(e,'atk'); } }
+  else if (T1==='bacter' && e.ground && !(e.charging > 0) && front && reach && Math.abs(dx) < 120 && e.t > 2.4) foeWind(e);
+}
+const FOE_NAME = k => (BEASTS.find(b=>b.type===k)||{}).name || '';
+function foeWind(e){ e.windT = .5; e.t = 0; foeTell(e); }
+const foeSpd = (e,D) => e.windT > 0 || e.suck ? 0 : e.charging > 0 ? (e.type==='limestone' ? 200 : e.type==='bacter' ? 210 : 130) : D.speed;
+function foeCrash(e){ if (e.type!=='limestone' || !(e.charging > 0)) return; foeStun(e,1.9); shakeT = Math.max(shakeT,.2); SFX.play('thud'); dust(e.x+(e.dir > 0 ? e.w : 0),e.y+e.h-6,8); if (e.armor > 0){ e.armor--; e.hurtT = .3; } foePop(e,e.armor > 0 ? 'húc tường: vỏ nứt!' : 'húc tường: vỏ vỡ toang!',true); }
+// Bay: bóng mực mờ đi lại, hiện hình khi cắn; virus tìm tế bào để bám
+function foeFly(e, dt, dx, dy, dist){
+  if (e.type==='shade'){ e.biteCd = (e.biteCd ?? .8)-dt;
+    if (e.bite > 0){ const was = e.bite; e.bite -= dt; const k = 1.55-e.bite; if (k < .5){ e.vx *= .86; e.vy *= .8; } else if (k < .85){ if (!e.bit){ e.bit = true; const d = dist||1; e.lx = dx/d*330; e.ly = dy/d*330; foeVox(e,'atk'); } e.vx = e.lx; e.vy = e.ly; } else { e.vx *= .85; e.vy *= .85; } if (e.bite <= 0 && was > 0){ e.biteCd = 1.7; e.bit = false; } }
+    else if (dist < 140 && e.biteCd <= 0){ e.bite = 1.55; foeTell(e); } return; }
+  if (e.type!=='virus') return; let q = null, bd = 260; if (!e.bred) for (const c of enemies) if (!c.dead && c.type==='cell'){ const d = Math.hypot(c.x+c.w/2-e.x-e.w/2,c.y-e.y-e.h/2); if (d < bd){ bd = d; q = c; } } e.host = q;
+  if (!q){ e.latch = 0; return; } const gx = q.x+q.w/2-e.x-e.w/2, gy = q.y-14-e.y-e.h/2, g = Math.hypot(gx,gy)||1;
+  if (g < 16){ e.vx = q.vx; e.vy = gy*4; if (!e.latch) foeTell(e,.8); e.latch = (e.latch||0)+dt; if (e.latch > 1.3){ e.bred = true; e.latch = 0; if (enemies.filter(c=>c.type==='virus' && !c.dead).length < 5){ foeKid(e,{fly:true, bred:true, vx:-120, vy:-90}); foeVox(e,'atk'); foePop(e,'virus nhân bản!'); } } } else { e.latch = 0; const s = ENEMY.virus.speed*.9; e.vx += (gx/g*s-e.vx)*Math.min(1,dt*4); e.vy = gy/g*s; } }
+// lướt vào viên axit: trả về tháp
+function foeParry(b){ const p = player, s = b.src; if (!(p.dashT > 0) || !s || s.dead || b.back) return false; b.back = true; b.g = 0; const dx = s.x+s.w/2-b.x, dy = s.y+6-b.y, d = Math.hypot(dx,dy)||1; b.vx = dx/d*620; b.vy = dy/d*620; SFX.play('good'); popups.push({x:b.x,y:b.y-14,text:'trả lại!',life:1,big:true}); return true; }
+function foeReturn(b){ const s = b.src; if (!b.back || !s || s.dead || Math.hypot(b.x-s.x-s.w/2,b.y-s.y-10) > 30) return; b.dead = true; if (s.hp <= 1) foePerfect(s,'nuốt lại axit của chính nó'); else { s.hp--; s.hurtT = .35; SFX.play('enemyhit'); foePop(s,'trúng miệng: thêm một viên nữa'); } }
+
+{ const o = updateCombat; updateCombat = dt => { voxT -= dt; o(dt); }; }
+{ const o = killEnemy; killEnemy = (e,t) => { if (e.dead) return; const n = enemies.length, kin0 = e.kin; if (e.noSplit) e.gen2 = true; o(e,t); foeVox(e,'die');
+    if (e.type==='cell'){ if (kin0){ kin0.n--; if (kin0.n===1) kin0.t = 0; else if (kin0.n<=0 && kin0.t < 1.6) foeReward(e); } else if (enemies.length > n){ const K = {n:2,t:0,grown:false}; for (const q of enemies.slice(n)) if (q.type==='cell'){ q.kin = K; q.wave = e.wave; } foeVox(e,'atk'); } }
+    else if (e.type==='virus' && !e.bred && e.host && !e.perfect) foeReward(e);
+    else if (foeSplash && !e.perfect && !BIO_E.has(e.type)) foeReward(e);
+    else if (e.type==='shade' && e.burn > .4 && !e.perfect) foeReward(e);
+    else if (e.type==='iron' && e.highStomp) foeReward(e); }; }
+{ const o = splash; splash = (x,y,kind) => { if (kind==='base') for (const e of enemies) if (e.type==='spitter' && !e.dead && foeOpen(e) && Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y) < SPLASH_R+e.w/2) e.hp = 1; foeSplash = kind==='tnt' ? null : kind; try { o(x,y,kind); } finally { foeSplash = null; } }; }
+{ const o = stomp; stomp = e => { if (e.type==='iron') e.highStomp = true; o(e); e.highStomp = false; }; }
+const foeCount = e => { META.kills[e.type] = (META.kills[e.type]||0)+1; META.total++; metaDirty = true; };
+{ const o = popJelly; popJelly = e => { if (e.dead) return; o(e); foeVox(e,'die'); foeCount(e); }; }
+{ const o = explodeJelly; explodeJelly = e => { if (e.dead) return; const n = enemies.filter(q=>!q.dead).length; o(e); foeCount(e); if (n-enemies.filter(q=>!q.dead).length > 1) foeReward(e); }; }
+// dấu nhìn thấy: "!" khi sắp đánh, vòng vàng khi hở, mờ khi bóng mực chưa hiện hình
+{ const o = drawEnemy; drawEnemy = e => { const X = e.x+e.w/2, F = e.y+e.h, sm = e.type==='slime' && e.gen2, faint = e.type==='shade' && e.biteCd !== undefined && !(e.bite > 0) && !(e.burn > 0); ctx.save(); if (sm){ ctx.translate(X,F); ctx.scale(.66,.66); ctx.translate(-X,-F); } if (faint) ctx.globalAlpha *= .42; if (e.fuse > 0 && Math.floor(clock*16)%2) ctx.globalAlpha *= .55; o(e); ctx.restore();
+    if (state!=='play' && state!=='dying' || HUB.open) return; const top = e.y-({spitter:46,compass:14,digit:6,limestone:16,iron:14,shade:20,jelly:22,slug:18}[e.type]||16);
+    if (e.tellK > 0){ const k = Math.min(1,e.tellK*4), z = 1+.18*Math.sin(clock*26); ctx.save(); ctx.globalAlpha *= k; ctx.translate(X,top-10); ctx.scale(z,z); ctx.fillStyle = ctx.strokeStyle = '#0b0614'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; const M = ()=>{ ctx.beginPath(); ctx.moveTo(-3.2,-15); ctx.lineTo(3.2,-15); ctx.lineTo(1.5,-3); ctx.lineTo(-1.5,-3); ctx.closePath(); ctx.moveTo(2,1.6); ctx.arc(0,1.6,2,0,7); }; M(); ctx.stroke(); ctx.fillStyle = PAL ? '#ff5a3c' : '#ffffff'; M(); ctx.fill(); ctx.restore(); }
+    else if (foeOpen(e)){ const r = Math.max(e.w,e.h)*.72+5+Math.sin(clock*12)*2, cy = e.y+e.h/2-(e.type==='spitter' ? 14 : 0); ctx.save(); ctx.lineCap = 'round'; for (const [c,w] of [['#0b0614',4.4],[PAL ? '#ffd15c' : '#ffffff',2]]){ ctx.strokeStyle = c; ctx.lineWidth = w; for (let i=0;i<4;i++){ const a = i*Math.PI/2+clock*2.2; ctx.beginPath(); ctx.arc(X,cy,r,a,a+.62); ctx.stroke(); } } ctx.restore(); } }; }
+// Sổ Tay: nghe tiếng từng con
+const FOE_SAY = {}; function foeListen(k){ const s = ['idle','tell','atk'], i = FOE_SAY[k] = ((FOE_SAY[k] ?? -1)+1)%3; const seq = k==='digit' ? ['idle','t3','atk'] : s; SFX.voice(k,seq[i],1,0); }
 
 requestAnimationFrame(loop);
 </script>
