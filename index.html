@@ -5368,7 +5368,7 @@ cv.addEventListener('pointerdown', e=>{
   if (state==='title' && loadSave() && titleNewBtn && e.clientX>titleNewBtn.x && e.clientX<titleNewBtn.x+titleNewBtn.w && e.clientY>titleNewBtn.y && e.clientY<titleNewBtn.y+titleNewBtn.h){ begin(); return; }
   if (achOpen){ achOpen = false; return; }
   if (helpOpen){ toggleHelp(); return; }
-  if (state==='play' && notesBox && noteT > 0){ const k = S*HK, nx = OX + notesBox.x*k, ny = OY + notesBox.y*k; if (e.clientX > nx && e.clientX < nx + notesBox.w*k && e.clientY > ny && e.clientY < ny + notesBox.h*k){ toggleNotes(); return; } }
+  if (state==='play' && notesBox){ const k = S*HK, nx = OX + notesBox.x*k, ny = OY + notesBox.y*k; if (e.clientX > nx && e.clientX < nx + notesBox.w*k && e.clientY > ny && e.clientY < ny + notesBox.h*k){ toggleNotes(); return; } }
   if (state!=='play' || reading){ trigger('jump'); return; }
   const id = touchUI ? hitBtn(e.clientX,e.clientY) : null;
   if (!id) return;
@@ -5921,7 +5921,7 @@ function update(dt){
     for (const bx of boxes){ const u = tileAt(bx.x+T/2, bx.y+T+2); if (u==='c'||u==='C') moveX(bx, (u==='c'?-BELT:BELT)*dt); } }
   if (tileAt(p.x+4, p.y+p.h-6)==='x' || tileAt(p.x+p.w-4, p.y+p.h-6)==='x'){ popups.push({x:cx, y:p.y-10, text:'axit!', life:1.2}); SFX.play('sizzle'); return die(); }
   // sổ tay khoa học: hiện khi vào đoạn mới
-  if (LEVELS[lvl].notes && curSeg !== noteSeg){ noteSeg = curSeg; noteT = 9; }
+  if (LEVELS[lvl].notes && curSeg !== noteSeg){ noteSeg = curSeg; noteT = SETS.hint===2 ? 9 : 0; noteNew = 4; }
   noteT -= dt;
   if (p.y > RH) return die();
   // Lối ra
@@ -9418,7 +9418,7 @@ function updateTips(dt){
   if (nearT('><}{|', 100)) showTip('wind', [], 'Gió đẩy bạn theo chiều mũi tên. Gió giật thổi từng đợt: canh lúc lặng mà đi.', null, 7);
   if (nearT('cC', 100)) showTip('belt', [], 'Băng chuyền kéo bạn đi. Nhảy khỏi băng vẫn giữ được đà.', null, 6);
   if (ropes.some(r=>Math.hypot(r.ax-px, r.ay+r.L-p.y) < 160)) showTip('rope', ['↑'], 'Dây đu: nhảy vào để bám, ←/→ lấy đà, nhảy để buông người bay đi.', ()=>!!p.rope, 8);
-  if (L.combat) showTip('combat', ['F','X'], 'F (J): bấm nhanh = ném liên tục, giữ = ngắm xa · X: đổi axit ⇄ bazơ. Axit phá giáp đá vôi, bazơ trị nhầy axit.', null, 10);
+  if (L.combat) showTip('combat', ['F','X'], 'Bấm F để ném, giữ F để ngắm xa. X đổi lọ.', null, 10);
   if (L.math){
     if (mathOrbs.some(o=>!o.q.solved && Math.hypot(o.x-px, o.y-p.y-17) < 220)) showTip('quiz', [], 'Câu đố toán: đọc đề trên tấm bảng đen, chạm quả cầu có đáp án đúng. Sai sẽ bị đẩy lùi và mất 20 mực.', null, 9);
     if (quizzes.some(q=>q.kind==='graph' && Math.abs(q.bx-px) < 12*T)) showTip('graph', [], 'Cầu đồ thị: chọn hàm số có đồ thị đi qua vòng tròn đích. Đúng thì đồ thị hoá thành bậc phấn để leo.', null, 9);
@@ -9664,9 +9664,10 @@ function drawGame(){
   drawTnt();
   ctx.strokeStyle=INK; ctx.lineWidth=2.5; ctx.lineCap='round';
   for (const p of parts){ ctx.globalAlpha=Math.max(0,p.life); line(p.x-Math.cos(p.a)*p.l/2,p.y-Math.sin(p.a)*p.l/2,p.x+Math.cos(p.a)*p.l/2,p.y+Math.sin(p.a)*p.l/2); }
+  if (popups.length > 4) popups.splice(0, popups.length-4);
   for (const u of popups){
     ctx.globalAlpha=Math.min(1,u.life*2); ctx.font=`700 ${u.big?15:11}px ${FONT}`; ctx.textAlign='center';
-    if (u.big){ const tw=ctx.measureText(u.text).width+22; glass(u.x-tw/2,u.y-16,tw,24,12,.9); uiText(u.text,u.x,u.y+1,14,700,UI.gold,'center',false); } else uiText(u.text,u.x,popY(u),11,700,UI.ink,'center'); }
+    if (u.big){ if (u.life > 1.7) u.life = 1.7; uiText(u.text,u.x,u.y,11.5,700,UI.gold,'center'); } else { if (u.life > 1.4) u.life = 1.4; uiText(u.text,u.x,u.y,9.5,700,UI.ink,'center'); } }
   ctx.globalAlpha=1;
   ctx.restore();
   if (!PERF.low) { ctx.save(); ctx.beginPath(); ctx.rect(0,0,viewW,viewH); ctx.clip(); drawForeground(); ctx.restore(); }
@@ -10642,13 +10643,13 @@ function drawPan(){ if (!PAN) return; if (!PAN.go){ if (!PAN.snap) PAN.snap = pa
   panTmp = grabTo(panTmp); const k = smooth(PAN.t/PAN_T), W = viewW*S*DPR, x = OX*DPR, y = OY*DPR, H = viewH*S*DPR, seam = 34*S*DPR, D = PAN.dir, tot = W + seam;
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.beginPath(); ctx.rect(x,y,W,H); ctx.clip(); ctx.globalAlpha = 1; ctx.fillStyle = PAL ? PAL.page : '#111'; ctx.fillRect(x,y,W,H); ctx.drawImage(PAN.snap, -k*tot*D, 0); const nx = (1-k)*tot*D; ctx.save(); ctx.beginPath(); ctx.rect(x+nx,y,W,H); ctx.clip(); ctx.drawImage(panTmp, nx, 0); ctx.restore(); ctx.restore(); }
 const PAN_T = .75;
-{ const o = update; update = dt => { if (fadeIn > 0 && state!=='story') fadeIn = Math.max(0, fadeIn-dt*1.4); if (PLACE && state==='play' && !(pauseOpen||treeOpen||helpOpen||achOpen||reading)){ PLACE.t += dt; if (PLACE.t > (PLACE.big ? 5.5 : 4)) PLACE = null; }
+{ const o = update; update = dt => { if (fadeIn > 0 && state!=='story') fadeIn = Math.max(0, fadeIn-dt*1.4); if (PLACE && state==='play' && !(pauseOpen||treeOpen||helpOpen||achOpen||reading)){ PLACE.t += dt; if (PLACE.t > (PLACE.big ? 3.8 : 2.4)) PLACE = null; }
     if (!PAN) return o(dt); clock += dt; if (state!=='play'){ PAN = null; return o(dt); }
     if (!PAN.go){ PAN.wait += dt; if (!PAN.snap && PAN.wait < .12) return; const q = PAN; lvl++; load(lvl); player.vx = q.dir > 0 ? Math.min(q.vx, SPEED) : 0; mana = Math.max(MANA_DASH, Math.min(MANA_MAX, q.mana)); manaShow = mana; q.go = true; return; }
     PAN.t += dt; heroAnim(player, dt); if (PAN.t >= PAN_T){ PAN = null; arrive(); } }; }
 { const o = devGo; devGo = (...a) => { PAN = null; PLACE = null; fadeIn = 0; o(...a); }; }
 { const o = trigger; trigger = k => { if (PAN) return; o(k); }; }
-function drawPlace(){ const q = PLACE; if (!q || state!=='play' || PAN || bossCS || pauseOpen || treeOpen || helpOpen || achOpen || reading) return; const T1 = q.big ? 5.5 : 4, a = Math.min(1, q.t/.7)*Math.min(1, (T1-q.t)/1), W = innerWidth, y = innerHeight*(q.big ? .36 : .34), fs = q.big ? clamp(W/18,30,60) : clamp(W/30,24,38), lw = clamp(W/60,15,20);
+function drawPlace(){ const q = PLACE; if (!q || state!=='play' || PAN || bossCS || pauseOpen || treeOpen || helpOpen || achOpen || reading) return; const T1 = q.big ? 3.8 : 2.4, a = Math.min(1, q.t/.4)*Math.min(1, (T1-q.t)/.6), W = innerWidth, y = innerHeight*(q.big ? .34 : .2), fs = q.big ? clamp(W/20,28,52) : clamp(W/46,17,25), lw = q.big ? clamp(W/60,15,20) : clamp(W/80,13,16);
   ctx.save(); ctx.globalAlpha = clamp(a,0,1); ctx.textAlign = 'center'; ctx.font = `400 ${lw}px ${HAND}`; const ls = wrapText(q.line, Math.min(W*.8,640)), h = fs*2.1 + ls.length*lw*1.3 + (q.top ? 20 : 0), g = ctx.createRadialGradient(W/2,y,10,W/2,y,Math.min(W*.55,460)), c = hx3(PAL ? PAL.page : '#111111').join(','); g.addColorStop(0,`rgba(${c},.82)`); g.addColorStop(1,`rgba(${c},0)`); ctx.save(); ctx.translate(0,y); ctx.scale(1,h/Math.min(W*1.1,920)*1.5); ctx.translate(0,-y); ctx.fillStyle = g; ctx.fillRect(0,y-500,W,1000); ctx.restore();
   ctx.fillStyle = PAL ? PAL.pageInk : '#fff'; let yy = y - h/2 + fs*.8; if (q.top){ ctx.font = `700 15px ${FONT}`; ctx.fillStyle = PAL ? PAL.hue.gold : '#fff'; ctx.fillText(q.top, W/2, yy-fs*.4); yy += fs*.6; ctx.fillStyle = PAL ? PAL.pageInk : '#fff'; }
   ctx.font = `700 ${fs*1.25}px ${DISP}`; ctx.fillText(q.title, W/2, yy); const r = Math.min(1, q.t/1.2)*Math.min(130, W*.2); ctx.strokeStyle = PAL ? PAL.hue.gold : '#fff'; ctx.lineWidth = 2; line(W/2-r, yy+fs*.35, W/2+r, yy+fs*.35); ctx.font = `400 ${lw}px ${HAND}`; ls.forEach((l,i)=>ctx.fillText(l, W/2, yy+fs*.35+lw*1.5+i*lw*1.3)); if (q.gain){ ctx.fillStyle = PAL ? PAL.hue.gold : '#fff'; ctx.font = `700 13px ${FONT}`; ctx.fillText(q.gain, W/2, yy+fs*.35+lw*1.5+ls.length*lw*1.3+4); } ctx.restore(); }
@@ -11705,6 +11706,36 @@ blotFx = b => { const V = VIAL[b.kind]||VIAL.base, k = b.t/BLOT_T, e = 1-Math.po
   ctx.globalAlpha = al*.7; bC(fc(V.hi),x-r*.2*sx,y-r*.16*sy,r*.2*e*(1-k)*sx,r*.12*e*(1-k));
   if (b.fl!==1) for (let i=0;i<2;i++){ const u = x+(i ? 1 : -1)*r*.28*sx, h = r*(.5+crand(i+sd)*.5)*k; ctx.globalAlpha = al*.5; ctx.lineCap = 'round'; bS(fc(V.c),2.2*(1-k*.5),u,y+r*.3*sy,u,y+r*.3*sy+h); }
   for (let i=0;i<4;i++){ const g = -Math.PI*(.18+i*.21)+crand(i+sd)*.3, q = r*(.7+e*.55), u = x+Math.cos(g)*q, v = y+Math.sin(g)*q*.8+k*k*20; ctx.globalAlpha = al*.8; bC(fc(V.c),u,v,1.7*(1-k)+.2); } ctx.restore(); };
+
+// ===== GỢI Ý GỌN (v97): mỗi lúc chỉ một dòng, nằm ở mép dưới, tự tắt, không lặp lại =====
+// SETS.hint: 0 tắt gợi ý và mẹo · 1 gọn (mặc định) · 2 đầy đủ (sổ công thức tự mở như trước)
+if (SETS.hint===undefined) SETS.hint = 1;
+const HINT_NAME = ['TẮT','GỌN','ĐẦY ĐỦ'], hintSeen = new Set(); let hintOn = null, tipGap = 0, noteNew = 0;
+const hintKey = () => LEVELS[lvl].name+'#'+curSeg;
+const slotBusy = () => bossCS || reading || helpOpen || achOpen || pauseOpen || treeOpen || HUB.open || PLACE || PAN;
+{ const o = updateTips; updateTips = dt => { tipGap = Math.max(0,tipGap-dt); noteNew = Math.max(0,noteNew-dt); const had = !!tip, q = tipQ;
+    if (SETS.hint===0){ tipQ = []; tip = null; o(dt); tipQ = []; tip = null; } else if (!tip && ((crow && crow.say) || (tipGap > 0 && lvl > 0))){ tip = {id:'_cho',keys:[],text:'',t:0,life:9e9}; try { o(0); } finally { tip = null; } } else o(dt);
+    if (tipQ.length > 2) tipQ.length = 2; if (had && !tip) tipGap = 5;
+    if (state!=='play' || slotBusy() || tip || (crow && crow.say) || !LEVELS[lvl].hints) return; const k = hintKey(); if (hintOn && hintOn.k!==k) hintOn = null; if (!hintOn && SETS.hint > 0 && !hintSeen.has(k)){ hintSeen.add(k); hintOn = {k,t:0,T:2.2+(LEVELS[lvl].hints[curSeg]||'').length*.04}; } if (hintOn){ hintOn.t += dt; if (hintOn.t > hintOn.T) hintOn = null; } }; }
+{ const o = updateCrow; updateCrow = dt => { const c = crow; if (c && !c.say && c.queue.length && (tip || PLACE)) c.sayT = Math.max(c.sayT,dt+.05); o(dt); }; }
+// một dòng chữ ở mép dưới; mờ đi nếu Bấc đang đứng đúng chỗ đó
+function slotLine(text, a, o={}){ const vw = viewW*S, fs = o.fs || clamp(vw/76,11.5,13.5), F = o.font||FONT, lh = fs*1.35; ctx.save(); ctx.font = `700 12px ${FONT}`; const keys = o.keys||[], kw = keys.reduce((s,k)=>s+Math.max(21,ctx.measureText(k).width*.86+12)+5,0)+(o.icon ? 24 : 0); ctx.font = `400 ${fs}px ${F}`; const side = !touchUI && skills.size ? 2*(40+42*['l4','k4','f1','f2'].filter(has).length)*S*HK : 0, ls = wrapText(text,Math.max(180,Math.min(TL() ? vw*.38 : vw-36-side,500)-kw)), w = Math.max(...ls.map(l=>ctx.measureText(l).width))+26+kw+(o.ok ? 18 : 0), h = Math.max(ls.length*lh+9,keys.length ? 30 : 24), x = OX+(TL() ? vw*.47 : vw/2)-w/2, y = TL() ? OY+8 : botY()+6-h;
+  const px = OX+(player.x+11-camX)*S, py = OY+(player.y-camY)*S, hit = px > x-30 && px < x+w+30 && py+60*S > y-6 && py < y+h; tipTopView = null; ctx.globalAlpha = a*(hit ? .3 : 1); glass(x,y,w,h,Math.min(h/2,14),o.a||.6); if (o.ok){ ctx.strokeStyle = '#8ee06a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.roundRect(x,y,w,h,Math.min(h/2,14)); ctx.stroke(); }
+  let u = x+13; if (o.icon){ ctx.save(); ctx.translate(u+6,y+h/2+1); drawCrowBody(0,0,1,0,true,.62); ctx.restore(); u += 24; } for (const k of keys) u += uiKey(u,y+h/2,k,.86)+5; ls.forEach((l,i)=>{ const v = y+h/2-(ls.length-1)*lh/2+fs*.35+i*lh; if (F===FONT) uiText(l,u,v,fs,400,UI.ink,'left',false); else { ctx.font = `400 ${fs}px ${F}`; ctx.textAlign = 'left'; ctx.fillStyle = UI.ink; ctx.fillText(l,u,v); } }); if (o.ok) uiText('✓',x+w-11,y+h/2+5,14,700,'#8ee06a','right',false); ctx.restore(); }
+drawTip = () => { tipTopView = null; if (state!=='play' || slotBusy()) return; const c = crow;
+  if (jamT > 0) return slotLine('Kẹt rồi. Có gì đó đang chắn chỗ đó.',1);
+  if (tip){ const a = Math.min(1,tip.t*5,(tip.life-tip.t)*2.5); if (a > 0) slotLine(tip.text,a,{keys:tip.keys,ok:tip.ok,a:.74,fs:clamp(viewW*S/72,12,14.5)}); return; }
+  if (c && c.say && !LEVELS[lvl].secret) return slotLine(c.say,Math.min(1,c.sayT*2),{icon:true,font:HAND,fs:clamp(viewW*S/64,14,17),a:.74});
+  if (hintOn && !(boss && boss.engaged) && !(mboss && mboss.engaged) && !(cboss && cboss.engaged)) slotLine(LEVELS[lvl].hints[curSeg]||'',Math.min(1,hintOn.t*4,(hintOn.T-hintOn.t)*2.5)); };
+drawHint = () => {};
+// lời quạ chuyển xuống mép dưới: trên đầu quạ chỉ còn ba chấm nhỏ báo ai đang nói
+drawCrow = (o={}) => { const c = crow; crowBox = null; if (!c) return; if (!o.noBody) drawCrowBody(c.x,c.y,c.face,c.flap,c.perch); if (!c.say) return; ctx.save(); ctx.globalAlpha *= Math.min(1,c.sayT*2); for (let i=0;i<3;i++) oC('#fff2da',c.x-5+i*5,c.y-19-Math.max(0,Math.sin(clock*7-i*.8))*2.4,1.5,1.5,1); ctx.restore(); };
+// sổ công thức: thu thành nút nhỏ, bấm N hoặc chạm vào mới mở
+{ const full = drawNotes; drawNotes = () => { if (noteT > 0){ const m = mathBusy; mathBusy = false; try { full(); } finally { mathBusy = m; } return; } notesBox = null; const L = LEVELS[lvl], n = L.notes && L.notes[curSeg]; if (!n || bossCS || reading || (boss && boss.engaged && !boss.dead)) return; const k = clamp(noteNew*2,0,1), x1 = viewW-24+13, y = 72; ctx.save(); ctx.globalAlpha *= .6+.4*k; ctx.font = `700 9.5px ${FONT}`; const tw = k*(ctx.measureText(n[0]).width+10), w = 26+tw; if (k > 0) glowAt(x1-13,y+13,30,UI.gold,.25*k); glass(x1-w,y,w,26,13,.8); if (k > .9) uiText(n[0],x1-w+10,y+16.6,9.5,700,UI.gold,'left',false); const u = x1-13, v = y+13; ctx.strokeStyle = k > 0 ? UI.gold : UI.ink; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(u,v-3.6); ctx.quadraticCurveTo(u-4,v-6.4,u-7,v-4.4); ctx.lineTo(u-7,v+4.4); ctx.quadraticCurveTo(u-4,v+2.6,u,v+5); ctx.quadraticCurveTo(u+4,v+2.6,u+7,v+4.4); ctx.lineTo(u+7,v-4.4); ctx.quadraticCurveTo(u+4,v-6.4,u,v-3.6); ctx.lineTo(u,v+5); ctx.stroke(); if (!touchUI) uiText('N',u,y+37,8,600,UI.ink,'center'); ctx.restore(); notesBox = {x:x1-w,y,w,h:26}; }; }
+// menu tạm dừng: chọn mức gợi ý
+PAUSE_ITEMS.splice(PAUSE_ITEMS.indexOf('shake'),0,'hint');
+{ const o = pauseLabel; pauseLabel = k => k==='hint' ? 'Gợi ý trên màn hình: '+HINT_NAME[SETS.hint] : o(k); }
+{ const o = pauseAct; pauseAct = (k,d=0) => { if (k!=='hint') return o(k,d); SETS.hint = (SETS.hint+(d < 0 ? 2 : 1))%3; if (SETS.hint===0){ tip = null; tipQ = []; hintOn = null; } saveSets(); SFX.play('tick'); }; }
 
 requestAnimationFrame(loop);
 </script>
