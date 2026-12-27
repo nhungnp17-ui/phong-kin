@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Phòng Kín</title>
 <meta name="description" content="Phòng Kín: game parkour giải đố và chiến đấu bằng khoa học. 6 chương, cây kỹ năng, trận Vua Mực. Chơi miễn phí ngay trên trình duyệt.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;900&family=Grenze+Gotisch:wght@600;700&family=Patrick+Hand&display=swap">
 <style>
-  html,body{margin:0;height:100%;background:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;background:#0e0718;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
   canvas{display:block;width:100vw;height:100vh}
 </style>
 </head>
@@ -27,7 +27,7 @@ const cv = document.getElementById('c'); let ctx = cv.getContext('2d');
 const PERF = {ema:16, slowT:0, auto:false, get low(){ return this.auto || dev.lite; }};
 const MAX_PARTS = 260;
 let INK = '#111', PAPER = '#fff', GLOW = '255,255,255', GK = 1;
-const FONT = '"IBM Plex Mono", ui-monospace, monospace', HAND = '"Patrick Hand", "Segoe Print", cursive';   // phông viết tay có đủ dấu tiếng Việt
+const FONT = '"Be Vietnam Pro", system-ui, "Segoe UI", sans-serif', DISP = '"Grenze Gotisch", "Be Vietnam Pro", serif', HAND = '"Patrick Hand", "Segoe Print", cursive';   // phông viết tay có đủ dấu tiếng Việt
 const T = 40;
 // ---- Thang giá trị sáng tối (value hierarchy) ----
 // 95% vùng đèn chiếu · 93% tường phòng · nền xa ≤ 7% mực · đồ trang trí 50% · vật gameplay & nhân vật 100% mực
@@ -2701,9 +2701,8 @@ function drawMathHUD(){
     ctx.font=`700 ${qf}px ${FONT}`; const wq = ctx.measureText(best.q).width; ctx.font=`400 12px ${FONT}`; const w2 = Math.max(ctx.measureText(l2).width, ctx.measureText(l3).width);
     const tw = Math.min(viewW-24, Math.max(380, viewW-440), Math.max(wq, w2) + 48), th = qf + (l3 ? 48 : 34), bx = (viewW-tw)/2;
     const by = viewH - th - 10; cardTop = by;
-    ctx.fillStyle=INK; ctx.fillRect(bx+5, by+5, tw, th);
     ctx.fillStyle=PAPER; ctx.strokeStyle=INK; ctx.lineWidth=2.5; ctx.fillRect(bx, by, tw, th); ctx.strokeRect(bx, by, tw, th);
-    ctx.font=`700 9px ${FONT}`; const tgw = ctx.measureText(tag).width + 16; ctx.fillStyle=INK; ctx.fillRect(bx+tw/2-tgw/2, by-9, tgw, 16); ctx.fillStyle=PAPER; ctx.fillText(tag, viewW/2, by+2);
+    ctx.font=`700 9px ${FONT}`; const tgw = ctx.measureText(tag).width + 16; ctx.fillStyle=UI.gold; ctx.beginPath(); ctx.roundRect(bx+tw/2-tgw/2, by-9, tgw, 16, 8); ctx.fill(); ctx.fillStyle=UI.out; ctx.fillText(tag, viewW/2, by+2);
     ctx.fillStyle=INK; ctx.font=`700 ${qf}px ${FONT}`; ctx.fillText(best.q, viewW/2, by+10+qf);
     ctx.font=`400 12px ${FONT}`; ctx.fillText(l2, viewW/2, by+qf+26); if (l3){ ctx.font=`italic 400 12px ${FONT}`; ctx.fillText(l3, viewW/2, by+qf+41); } }
   if (L.numRule && Object.keys(numTiles).some(k => Math.abs(numTiles[k].x*T - px) < 12*T)){ ruleShown = true; const R = NUM_RULES[L.numRule], ex = L.numRule;
@@ -4773,13 +4772,11 @@ function skipStory(){ if (!story) return; const d = story.done; story = null; d(
 
 let DPR=1, S=1, OX=0, OY=0, touchUI=false;
 let zoomH = VIEW_H;   // chiều cao khung nhìn hiện tại; lùi ra khi đánh boss để thấy trọn đấu trường
-function layout(){
-  const padB = touchUI ? Math.min(190, innerHeight*.3) : 30;
-  // cửa sổ quá thấp/hẹp (DevTools, điện thoại nằm ngang) vẫn giữ khung nhìn dương
-  const aw = Math.max(160, innerWidth-24), ah = Math.max(120, innerHeight-70-padB), zk = zoomH/VIEW_H;
-  S = Math.min(ah/zoomH, aw/(VIEW_MIN_W*zk));
+function layout(){   // tràn màn hình; điện thoại dựng đứng thì chừa phần dưới cho nút bấm
+  const padB = touchUI && innerHeight > innerWidth ? Math.min(210, innerHeight*.28) : 0, aw = Math.max(160, innerWidth), ah = Math.max(120, innerHeight-padB), zk = zoomH/VIEW_H;
+  S = Math.min(ah/zoomH, aw/(VIEW_MIN_W*zk)); S = Math.max(S, Math.min(aw/RW, ah/(zoomH*.8)));
   viewW = Math.min(RW, aw/S); viewH = Math.min(RH, ah/S);
-  OX = (innerWidth - viewW*S)/2; OY = 56 + Math.max(0,(ah - viewH*S)/2);
+  OX = (innerWidth - viewW*S)/2; OY = Math.max(0,(ah - viewH*S)*.45);
 }
 function resize(){
   // giới hạn độ phân giải vẽ: màn 2x vẽ ở 1.5x (đồ hoạ nhẹ: 1x) — mắt khó thấy khác biệt, đỡ ~45% số điểm ảnh
@@ -5172,13 +5169,13 @@ function pauseClick(x, y){ for (const r of pauseRects){ if (x > r.x && x < r.x +
   if ((k==='mus' || k==='sfx')){ pauseAct(k, x < r.x + r.w/2 ? -1 : 1); } else pauseAct(k, 0); return true; } } return false; }
 function drawPause(){
   const W = innerWidth, H = innerHeight, w = Math.min(420, W - 40), rowH = Math.min(34, (H - 112)/PAUSE_ITEMS.length), h = 96 + PAUSE_ITEMS.length*rowH, x = (W - w)/2, y = Math.max(10, (H - h)/2);
-  ctx.save(); ctx.fillStyle = 'rgba(17,17,17,.55)'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.fillStyle = 'rgba(10,6,18,.72)'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); ctx.lineWidth = 1; ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
-  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.font = `700 22px ${FONT}`; ctx.fillText('TẠM DỪNG', W/2, y + 40);
-  ctx.font = `400 11px ${FONT}`; ctx.globalAlpha = .6; ctx.fillText(`${LEVELS[lvl].name}  ·  chết ${deaths}  ·  thành tựu ${achGot.size}/${Object.keys(ACH).length}`, W/2, y + 60); ctx.globalAlpha = 1;
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.font = `700 22px ${FONT}`; ctx.font = `700 34px ${DISP}`; ctx.fillStyle = UI.gold; ctx.fillText('Tạm dừng', W/2, y + 42); ctx.fillStyle = INK;
+  ctx.font = `400 11px ${FONT}`; ctx.globalAlpha = .6; ctx.fillText(`${LEVELS[lvl].name}  ·  chết ${deaths}  ·  nhật ký ${gotPages.size}/${PAGE_TOTAL}  ·  hạc ${gotSecrets.size}/${SECRET_TOTAL}  ·  thành tựu ${achGot.size}/${Object.keys(ACH).length}`, W/2, y + 60); ctx.globalAlpha = 1;
   pauseRects = [];
   PAUSE_ITEMS.forEach((k, i)=>{ const ry = y + 76 + i*rowH, sel = i===pauseSel; pauseRects.push({x:x + 16, y:ry, w:w - 32, h:rowH - 6, i});
-    if (sel){ ctx.fillStyle = INK; ctx.fillRect(x + 16, ry, w - 32, rowH - 6); }
+    if (sel){ ctx.fillStyle = UI.gold; ctx.beginPath(); ctx.roundRect(x + 16, ry, w - 32, rowH - 6, 7); ctx.fill(); }
     ctx.fillStyle = sel ? PAPER : INK; ctx.textAlign = 'left'; ctx.font = `${sel ? 700 : 400} 14px ${FONT}`; ctx.fillText((sel ? '▸ ' : '  ') + pauseLabel(k), x + 26, ry + rowH/2 + 2);
     if (sel && (k==='mus' || k==='sfx')){ ctx.textAlign = 'right'; ctx.font = `400 10px ${FONT}`; ctx.fillText('← →', x + w - 26, ry + 19); } });
   ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.font = `400 10px ${FONT}`; ctx.globalAlpha = .55; ctx.fillText('↑↓ chọn · ←→ chỉnh · Enter xác nhận · Esc đóng', W/2, y + h - 12);
@@ -5280,9 +5277,9 @@ const BTN = () => [
   {id:'dash', x:innerWidth-160,y:innerHeight-75, l:'Q'},
   {id:'jump', x:innerWidth-70, y:innerHeight-75, l:'▲'},
   {id:'act',  x:innerWidth-115,y:innerHeight-155, l:'E'},
-  {id:'help', x:innerWidth-40, y:Math.max(110, OY+70), l:'?'},
+
   ...(gear.has('lens') ? [{id:'lens', x:innerWidth-40, y:Math.max(190, OY+150), l:'V'}] : []), ...(gear.has('ruler') ? [{id:'ruler', x:innerWidth-40, y:Math.max(270, OY+230), l:'C'}] : []),
-  ...(LEVELS[lvl] && LEVELS[lvl].combat ? [{id:'throw', x:innerWidth-205,y:innerHeight-155, l:'F'}, {id:'swap', x:250,y:innerHeight-75, l:'⇄'}] : []), ...(has('l4') || has('f1') ? [{id:'nova', x:innerWidth-295, y:innerHeight-155, l:'G'}] : []), ...(has('k4') || has('f2') ? [{id:'slow', x:innerWidth-250, y:innerHeight-75, l:'B'}] : [])];
+  ...(LEVELS[lvl] && LEVELS[lvl].combat ? [{id:'throw', x:innerWidth-205,y:innerHeight-155, l:'F'}, {id:'swap', x:innerHeight > innerWidth ? innerWidth-205 : 250, y:innerHeight-(innerHeight > innerWidth ? 235 : 75), l:'⇄'}] : []), ...(has('l4') || has('f1') ? [{id:'nova', x:innerWidth-295, y:innerHeight-155, l:'G'}] : []), ...(has('k4') || has('f2') ? [{id:'slow', x:innerWidth-250, y:innerHeight-75, l:'B'}] : [])];
 const ptrs = new Map();
 function hitBtn(x,y){ for (const b of BTN()) if (Math.hypot(x-b.x,y-b.y)<42) return b.id; return null; }
 function syncTouch(){ inp.lens=false; inp.left=inp.right=false; inp.throw=false; inp.down=false; inp.act=false; let j=false; for (const id of ptrs.values()){ if(id==='left')inp.left=true; if(id==='lens')inp.lens=true; if(id==='right')inp.right=true; if(id==='down')inp.down=true; if(id==='act')inp.act=true; if(id==='jump')j=true; if(id==='throw')inp.throw=true; } inp.jump=j; }
@@ -5293,10 +5290,10 @@ cv.addEventListener('pointerdown', e=>{
   if (pauseOpen){ pauseClick(e.clientX, e.clientY); return; }
   if (treeOpen){ if (e.pointerType==='touch') touchUI = true; treeClick(e.clientX, e.clientY); return; }
   if (Math.hypot(e.clientX-(OX+TREE_BTN.x*S*HK), e.clientY-(OY+TREE_BTN.y*S*HK)) < Math.max(20, 16*S*HK) && state==='play' && !reading && !helpOpen && !achOpen){ if (e.pointerType==='touch' && !touchUI){ touchUI = true; resize(); } openTree(); return; }
-  if (Math.hypot(e.clientX-(OX+276*S*HK), e.clientY-(OY+29*S*HK)) < 16*S*HK && state==='play'){ openPause(); return; }
+  if (Math.hypot(e.clientX-(OX+MB.pause.x*S*HK), e.clientY-(OY+29*S*HK)) < 16*S*HK && state==='play'){ openPause(); return; }
   if (e.clientX < 90 && e.clientY < 50){ devTap(); if (devMenu) return; }
-  if (Math.hypot(e.clientX-(OX+212*S*HK), e.clientY-(OY+29*S*HK)) < 16*S*HK && state==='play'){ SFX.toggle(); return; }
-  if (Math.hypot(e.clientX-(OX+244*S*HK), e.clientY-(OY+29*S*HK)) < 16*S*HK && state==='play' && !achOpen){ achOpen = true; SFX.play('page'); for (const k in inp) inp[k]=false; return; }
+  if (Math.hypot(e.clientX-(OX+MB.snd.x*S*HK), e.clientY-(OY+29*S*HK)) < 16*S*HK && state==='play'){ SFX.toggle(); return; }
+  if (Math.hypot(e.clientX-(OX+MB.ach.x*S*HK), e.clientY-(OY+29*S*HK)) < 16*S*HK && state==='play' && !achOpen){ achOpen = true; SFX.play('page'); for (const k in inp) inp[k]=false; return; }
   if (e.pointerType==='touch' && !touchUI){ touchUI=true; resize(); }
   if (state==='title' && loadSave() && titleNewBtn && e.clientX>titleNewBtn.x && e.clientX<titleNewBtn.x+titleNewBtn.w && e.clientY>titleNewBtn.y && e.clientY<titleNewBtn.y+titleNewBtn.h){ begin(); return; }
   if (achOpen){ achOpen = false; return; }
@@ -5358,7 +5355,7 @@ function updateAch(dt){ if (!achShow && achQ.length){ achShow = {id:achQ.shift()
 let achOpen = false;
 function drawAchPanel(){
   const W = Math.min(720, innerWidth - 30), H = Math.min(innerHeight - 30, 580), x = (innerWidth - W)/2, y = (innerHeight - H)/2, ids = Object.keys(ACH);
-  ctx.save(); ctx.globalAlpha = .6; ctx.fillStyle = INK; ctx.fillRect(0, 0, innerWidth, innerHeight); ctx.globalAlpha = 1;
+  ctx.save(); ctx.globalAlpha = .72; ctx.fillStyle = '#0a0612'; ctx.fillRect(0, 0, innerWidth, innerHeight); ctx.globalAlpha = 1;
   ctx.fillStyle = PAPER; ctx.fillRect(x, y, W, H); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(x, y, W, H);
   ctx.fillStyle = INK; ctx.fillRect(x, y, W, 30); ctx.fillStyle = PAPER; ctx.font = `700 13px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText(`✦ THÀNH TỰU  ${achGot.size}/${ids.length}`, x + 14, y + 20);
   ctx.textAlign = 'right'; ctx.font = `400 10px ${FONT}`; ctx.fillText('T / Esc để đóng', x + W - 14, y + 20);
@@ -7043,6 +7040,7 @@ function drawTile(c,x,y){
     else { line(X,Y+13,X+T,Y+13); line(X,Y+26,X+T,Y+26);
       const o = (y%2)*13; line(X+o+6,Y,X+o+6,Y+13); line(X+o+26,Y+13,X+o+26,Y+26); line(X+o+12,Y+26,X+o+12,Y+T); }
     if (deep && h<.12){ ctx.strokeStyle='rgba(255,255,255,.16)'; line(X+8,Y+10,X+16,Y+18); line(X+16,Y+18,X+14,Y+28); }   // vết nứt
+    if (hasLip()) return;
     ctx.strokeStyle=PAPER; ctx.lineWidth=1.5;
     if (!isW(x,y-1)){
       line(X,Y+5,X+T,Y+5);
@@ -7835,32 +7833,6 @@ function drawCombatFX(){
 function drawCombatHUD(){
   const p = player, L = LEVELS[lvl]; if (!L.combat) return;
   ctx.save();
-  // máu: 3 ngọn lửa đèn
-  for (let i=0;i<HP_MAX;i++){
-    const x = 22+i*22, y = 66, on = i < p.hp;
-    ctx.beginPath(); ctx.moveTo(x,y-11); ctx.quadraticCurveTo(x-8,y-2,x-5,y+4); ctx.quadraticCurveTo(x,y+9,x+5,y+4); ctx.quadraticCurveTo(x+8,y-2,x,y-11);
-    ctx.fillStyle = on ? INK : PAPER; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=1.8; ctx.stroke();
-    if (on){ ctx.fillStyle=PAPER; ctx.beginPath(); ctx.moveTo(x,y-3); ctx.quadraticCurveTo(x-3,y+1,x,y+5); ctx.quadraticCurveTo(x+3,y+1,x,y-3); ctx.fill(); }
-  }
-  // lọ đang chọn
-  const bx = 30 + HP_MAX*22, by = 54;
-  const RL = reagentList(), RW = 50*RL.length, LAB = {acid:'HCl', base:'NaOH', h2so4:'H₂SO₄', tnt:'TNT'};
-  ctx.fillStyle=PAPER; ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.fillRect(bx,by,RW,24); ctx.strokeRect(bx,by,RW,24);
-  ctx.font=`700 10px ${FONT}`; ctx.textAlign='center';
-  const slotX = k => 25 + Math.max(0, RL.indexOf(k))*50;
-  let selX = slotX(reagent), bump = 0;
-  if (swapFx){ const t = Math.min(1, swapFx.t/.28); selX = slotX(swapFx.from) + (slotX(swapFx.to)-slotX(swapFx.from))*easeOut(t); bump = Math.sin(Math.min(1, swapFx.t/.4)*Math.PI)*3; }
-  for (const k of RL){ ctx.fillStyle=INK; ctx.fillText(LAB[k], bx+slotX(k)+6, by+16); }
-  ctx.fillStyle=INK; ctx.fillRect(bx+selX-22, by+3-bump, 44, 18);
-  ctx.save(); ctx.beginPath(); ctx.rect(bx+selX-22, by+3-bump, 44, 18); ctx.clip(); ctx.fillStyle=PAPER;
-  for (const k of RL) ctx.fillText(LAB[k], bx+slotX(k)+6, by+16-bump);
-  ctx.restore();
-  for (const k of RL){ const on = reagent===k; ctx.save(); ctx.translate(bx+slotX(k)-14, by+12 - (on?bump:0)); flaskIcon(0, 0, k, on && swapFx ? Math.sin(swapFx.t*30)*.3*(1-Math.min(1,swapFx.t/SWAP_DUR)) : 0, .7); ctx.restore(); }
-  ctx.font=`700 9px ${FONT}`; ctx.textAlign='center';
-  for (const k of RL){ if (k==='tnt') continue; const n = ammo[k]||0; ctx.fillStyle = n ? INK : '#999'; ctx.fillText(n ? '×'+n : 'HẾT', bx+slotX(k), by+34); }
-  if (reagent==='tnt'){ ctx.fillStyle=INK; ctx.font=`700 8px ${FONT}`; ctx.textAlign='center'; ctx.globalAlpha=.6+.4*Math.sin(clock*8); ctx.fillText('SUPER ATTACK', bx+slotX('tnt'), by+34); ctx.globalAlpha=1; }
-  ctx.textAlign='center';
-  ctx.fillStyle=INK; ctx.font=`400 9px ${FONT}`; ctx.textAlign='left'; ctx.fillText('X đổi · F ném', bx+RW+6, by+15);
   // thanh máu boss
   const b = boss;
   if (b && b.engaged && !b.dead){
@@ -9429,10 +9401,10 @@ function drawExitArrow(){
 function toggleHelp(){ if (state!=='play' || reading || devMenu) return; helpOpen = !helpOpen; SFX.play('page'); if (helpOpen){ for (const k in inp) inp[k]=false; } }
 function drawHelp(){
   const W = innerWidth, H = innerHeight;
-  ctx.save(); ctx.fillStyle='rgba(17,17,17,.55)'; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.fillStyle='rgba(10,6,18,.72)'; ctx.fillRect(0,0,W,H);
   const w = Math.min(860, W-24), h = Math.min(H-24, 600), x = (W-w)/2, y = (H-h)/2;
-  ctx.fillStyle=PAPER; ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.fillRect(x,y,w,h); ctx.strokeRect(x,y,w,h); ctx.fillStyle=INK; ctx.fillRect(x+6,y+h,w,5);
-  ctx.textAlign='left'; ctx.font=`700 ${Math.min(22, w/30)}px ${FONT}`; ctx.fillText('SỔ HƯỚNG DẪN', x+20, y+34);
+  ctx.fillStyle=PAPER; ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.fillRect(x,y,w,h); ctx.strokeRect(x,y,w,h); ctx.fillStyle=INK;
+  ctx.textAlign='left'; ctx.font=`700 30px ${DISP}`; ctx.fillStyle = UI.gold; ctx.fillText('Hướng dẫn', x+20, y+38); ctx.fillStyle = INK;
   { const bw = 118, bx = x+w-bw-14, by = y+12; ctx.fillStyle=INK; ctx.fillRect(bx,by,bw,26); ctx.fillStyle=PAPER; ctx.font=`700 12px ${FONT}`; ctx.textAlign='center'; ctx.fillText('✕  ĐÓNG (H)', bx+bw/2, by+17); ctx.fillStyle=INK; }
   const L = LEVELS[lvl]; ctx.textAlign='left'; ctx.font=`700 12px ${FONT}`; ctx.fillText('MỤC TIÊU', x+20, y+60);
   ctx.font=`400 13px ${FONT}`; const goal = wrapText(`Đi theo mũi tên ở mép màn hình, qua cửa là sang nơi kế tiếp. Gợi ý lúc này: ${L.hints[curSeg]}`, w-40); goal.forEach((l,i)=>ctx.fillText(l, x+20, y+78+i*17));
@@ -9440,7 +9412,7 @@ function drawHelp(){
   const controls = [[['←','→'],'Đi (A / D)'],[['↑','Space'],'Nhảy · giữ lâu nhảy cao · nhảy vào tường để bám'],[['Q'],'Lướt · trên không: lần đầu miễn phí, sau đó tốn 35 mực'],[['↓'],'Cúi chui chỗ thấp · rơi khỏi kệ · ↓ + Q trượt (tốn mực)'],[['E'],'Gạt cần, van, thắp đèn · GIỮ E xoay gương'],[['F','X'],'Chương chiến đấu: ném lọ · đổi lọ. Số lọ có hạn (×n dưới mỗi lọ)'],[['V'],'Kính Lúp Số: giữ để soi ô số (khi đã có)'],[['C'],'Thước Kẻ Phấn: kẻ ván 3 ô (khi đã có)'],[['R'],'Làm lại từ đầu nơi này'],[['N'],'Đóng / mở sổ tay khoa học'],[['Tab'],'Sổ tay: bản đồ, bùa, trang phục, thử thách'],[['K'],'Cây kỹ năng · G và B: hai chiêu khi đã thắp'],[['T'],'Xem thành tựu & hành trình'],[['M'],'Tắt / bật tiếng'],[['Esc'],'Tạm dừng · bỏ qua cảnh phim'],[['🎮'],'Tay cầm: A nhảy · B lướt · X ném · Y tương tác · LB đổi lọ · Start tạm dừng']];
   const mech = [['MỰC','Thanh góc trái. Lướt thêm, trượt, đẩy thùng đều tốn mực. Đứng trên đất để hồi.'],['ĐIỂM LƯU','Tự lưu dọc đường. Chết sẽ quay lại đây, máu hồi đầy.'],['HẠT SÁNG','Chạm giữa không trung: thêm 1 nhảy + 1 lướt.'],['GIỌT MỰC','Hồi 30 mực.'],['LÒ XO','Rơi càng cao, bật càng cao.'],['THÙNG','Đi vào để đẩy. Thùng gỗ xốp nổi trên nước.'],['CẦN GẠT','Đóng/mở các khối có vạch. Camera chỉ chỗ thay đổi.'],['GƯƠNG','Góc tới = góc phản xạ. Chiếu tia sáng vào cảm biến tròn.'],['GIÓ / DÂY ĐU','Gió đẩy theo mũi tên. Dây đu: lấy đà rồi buông.']];
   let cy = top + 14; ctx.font=`700 12px ${FONT}`; ctx.fillText('ĐIỀU KHIỂN', x+20, cy); cy += 22;
-  for (const [ks, d] of controls){ let kx = x+20; for (const k of ks) kx += keycap(kx, cy, k) + 5; ctx.font=`400 12px ${FONT}`; ctx.fillStyle=INK; ctx.textAlign='left'; const ls = wrapText(d, cw - (kx-x-20) - 8); ls.forEach((l,i)=>ctx.fillText(l, kx+6, cy+4+i*14)); cy += Math.max(30, ls.length*14+16); }
+  for (const [ks, d] of controls){ let kx = x+20; for (const k of ks) kx += keycap(kx, cy, k) + 5; ctx.font=`400 12px ${FONT}`; ctx.fillStyle=INK; ctx.textAlign='left'; const ls = wrapText(d, cw - (kx-x-20) - 8); ls.forEach((l,i)=>ctx.fillText(l, kx+6, cy+4+i*14)); cy += Math.max(clamp((y+h-top-40)/controls.length,22,31), ls.length*14+6); }
   let mx = two ? x+40+cw : x+20, my = two ? top+14 : cy+10; ctx.font=`700 12px ${FONT}`; ctx.fillText('CƠ CHẾ', mx, my); my += 20;
   for (const [n, d] of mech){ if (my > y+h-20) break; ctx.font=`700 11px ${FONT}`; ctx.fillText(n, mx, my); ctx.font=`400 12px ${FONT}`; const ls = wrapText(d, cw); ls.forEach((l,i)=>ctx.fillText(l, mx, my+15+i*14)); my += 22 + ls.length*14; }
   ctx.restore();
@@ -9503,12 +9475,12 @@ function text(t,x,y,size,w=600,align='center',col=INK){ ctx.font=`${w} ${size}px
 
 function draw(){
   if (bestiary){ ctx.setTransform(DPR,0,0,DPR,0,0); drawBestiary(); return; }
-  drawGame();
+  drawGame(); if (state==='play') uiOn();
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if ((dev.god || dev.ink) && state==='play'){ ctx.fillStyle=INK; ctx.font=`700 10px ${FONT}`; ctx.textAlign='left'; ctx.fillText('DEV' + (dev.god?' · BẤT TỬ':'') + (dev.ink?' · MỰC ∞':''), OX, innerHeight-8); }
   if (state==='play'){ ctx.setTransform(DPR,0,0,DPR,0,0); drawTip(); if (helpOpen) drawHelp(); if (achOpen) drawAchPanel(); if (treeOpen) drawTree(); if (pauseOpen) drawPause(); }
   { ctx.setTransform(DPR,0,0,DPR,0,0); drawPadToast(); }
-  ctx.setTransform(DPR,0,0,DPR,0,0); if (boss && boss.engaged) drawStunBanner(); drawAch();
+  ctx.setTransform(DPR,0,0,DPR,0,0); if (boss && boss.engaged) drawStunBanner(); drawAch(); uiOff();
   drawDevMenu();
 }
 function drawGame(){
@@ -9517,6 +9489,7 @@ function drawGame(){
   ctx.fillStyle=PAPER; ctx.fillRect(0,0,innerWidth,innerHeight);
 
   if (state==='story'){ drawStory(); return; }
+  if (state==='title'){ drawTitle(); return; }
   if (state==='title' || state==='end'){
     const cx=innerWidth/2, cy=innerHeight/2;
     ctx.strokeStyle=INK; ctx.lineWidth=4;
@@ -9558,19 +9531,12 @@ function drawGame(){
 
   // HUD
   const L = LEVELS[lvl];
-  text(L.secret ? `✦ NƠI BÍ MẬT · ${L.name.toUpperCase()}` : L.name.toUpperCase(), OX, 34, 14, 700, 'left');
-  text(`nhật ký ${gotPages.size}/${PAGE_TOTAL}  ·  hạc ${gotSecrets.size}/${SECRET_TOTAL}  ·  chết: ${deaths}`, OX+viewW*S, 34, 14, 400, 'right');
-  const hint = jamT>0 ? 'Kẹt rồi. Có gì đó đang chắn chỗ đó.' : L.hints[curSeg];
-  ctx.globalAlpha = jamT>0 ? 1 : Math.min(1, .45 + Math.max(0,msgT)*.3);
-  text(hint, innerWidth/2, OY-8, Math.max(10, Math.min(14, viewW*S/60)), 400);
-  ctx.globalAlpha = 1;
-
   // Khung nhìn + camera
   ctx.setTransform(S*DPR,0,0,S*DPR,OX*DPR,OY*DPR);
   ctx.save(); ctx.beginPath(); ctx.rect(0,0,viewW,viewH); ctx.clip();
   PALWORLD(); ctx.fillStyle = PAL ? PAL.wall : L.theme==='fallen' ? '#d4d4cf' : L.theme==='outside' ? '#f2f1ec' : WALL; ctx.fillRect(0,0,viewW,viewH);
   if (L.theme==='night') drawNightSky(); else if (CHILL[L.theme]) CHILL[L.theme].back(); else if (L.theme==='memory') memoryBack(); else if (L.theme==='bio') bioBack(); else drawBackdrop();
-  if (!PERF.low) drawMotes();
+  drawHaze(); if (!PERF.low) drawMotes();
   const shk = shakeT>0 ? shakeT*16*SETS.shake : 0;
   ctx.translate(-Math.round(camX*S)/S + (Math.random()-.5)*shk, -Math.round(camY*S)/S + (Math.random()-.5)*shk);
   drawLightPools(L); drawSet();
@@ -9581,7 +9547,7 @@ function drawGame(){
   const x0=Math.max(0,Math.floor(camX/T)), x1=Math.min(GW-1,Math.ceil((camX+viewW)/T));
   const y0=Math.max(0,Math.floor(camY/T)), y1=Math.min(GH-1,Math.ceil((camY+viewH)/T));
   if (typeof LVBACK==='function') LVBACK();
-  cachedWalls(x0, x1);
+  cachedWalls(x0, x1); drawShadows();
   for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++){ const c=grid[y][x]; if (c!=='.' && c!=='#') drawTile(c,x,y); }
   if (L.theme==='night' || CHILL[L.theme]){ drawMurals(L.theme); drawMemItems(); } if (L.theme==='memory') memoryWorld(); if (L.theme==='bio') bioWorld(); if (bal) drawBal(); if (chase) drawChase(); if (L.theme==='night') drawNightWorld(); else if (CHILL[L.theme]) CHILL[L.theme].world(); drawWarpCue();
   if (pulley) drawPulley();
@@ -9629,8 +9595,7 @@ function drawGame(){
   for (const p of parts){ ctx.globalAlpha=Math.max(0,p.life); line(p.x-Math.cos(p.a)*p.l/2,p.y-Math.sin(p.a)*p.l/2,p.x+Math.cos(p.a)*p.l/2,p.y+Math.sin(p.a)*p.l/2); }
   for (const u of popups){
     ctx.globalAlpha=Math.min(1,u.life*2); ctx.font=`700 ${u.big?15:11}px ${FONT}`; ctx.textAlign='center';
-    if (u.big){ const tw=ctx.measureText(u.text).width+16; ctx.fillStyle=PAPER; ctx.fillRect(u.x-tw/2,u.y-15,tw,22); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.strokeRect(u.x-tw/2,u.y-15,tw,22); }
-    ctx.fillStyle=INK; ctx.fillText(u.text,u.x,u.y); }
+    if (u.big){ const tw=ctx.measureText(u.text).width+22; glass(u.x-tw/2,u.y-16,tw,24,12,.9); uiText(u.text,u.x,u.y+1,14,700,UI.gold,'center',false); } else uiText(u.text,u.x,popY(u),11,700,UI.ink,'center'); }
   ctx.globalAlpha=1;
   ctx.restore();
   if (!PERF.low) { ctx.save(); ctx.beginPath(); ctx.rect(0,0,viewW,viewH); ctx.clip(); drawForeground(); ctx.restore(); }
@@ -9643,31 +9608,19 @@ function drawGame(){
   }
   if (state==='dying'){ ctx.fillStyle=INK; ctx.globalAlpha=Math.max(0,tState-.35)*2; ctx.fillRect(0,0,viewW,viewH); ctx.globalAlpha=1; }
   ctx.restore();
-  drawPan();
+  if (!reading) drawGrade(); drawPan();
   // thanh mực (góc trên trái khung nhìn) + sổ tay khoa học (góc phải)
   if (L.theme==='night') drawNightRain();
   drawExitArrow();
   if (reading) drawReading();
   drawBossCSOverlay();
-  // HUD vẽ nhỏ lại theo hệ số HK để không tràn khung nhìn
+  uiOn();
   ctx.save(); ctx.scale(HK, HK); const vw0 = viewW, vh0 = viewH; viewW /= HK; viewH /= HK;
   try {
   const _sec = LEVELS[lvl] && LEVELS[lvl].secret; if (_sec) drawSitVignette(); ctx.globalAlpha = _sec ? hudFade : 1;
   if (!bossCS){ drawManaHUD(); drawCombatHUD(); drawQuestHUD(); drawMathBossHUD(); drawCoreHUD(); drawMathHUD(); drawGearHUD(); drawSkillHUD(); drawBossLine(); }
   drawNotes();
   ctx.globalAlpha = 1; drawNightQuote(); drawWhisper(); drawChaseHUD(); drawBioHUD();
-  // nút loa (cạnh thanh mực): bấm hoặc nhấn M
-  { const sx = 212, sy = 29; ctx.save(); ctx.fillStyle=PAPER; ctx.strokeStyle=INK; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.arc(sx,sy,13,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=INK;
-    ctx.beginPath(); ctx.moveTo(sx-7,sy-3); ctx.lineTo(sx-4,sy-3); ctx.lineTo(sx,sy-7); ctx.lineTo(sx,sy+7); ctx.lineTo(sx-4,sy+3); ctx.lineTo(sx-7,sy+3); ctx.closePath(); ctx.fill();
-    if (SFX.muted){ line(sx+2,sy-4,sx+8,sy+4); line(sx+8,sy-4,sx+2,sy+4); }
-    else { ctx.beginPath(); ctx.arc(sx+1,sy,4,-.8,.8); ctx.stroke(); ctx.beginPath(); ctx.arc(sx+1,sy,7.5,-.8,.8); ctx.stroke(); }
-    ctx.restore(); }
-  // nút thành tựu (cạnh nút loa): bấm hoặc nhấn T
-  { const ax = 244, ay = 29; ctx.save(); ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ax, ay, 13, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); for (let j=0;j<10;j++){ const a = -Math.PI/2 + j*Math.PI/5, rr = j%2 ? 3.2 : 7.5; ctx.lineTo(ax + Math.cos(a)*rr, ay + 1 + Math.sin(a)*rr); } ctx.closePath(); ctx.fill();
-    ctx.font = `700 7px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('T', ax + 11, ay + 13); ctx.restore(); }
-  { const ax = 276, ay = 29; ctx.save(); ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ax, ay, 13, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.fillRect(ax - 5, ay - 6, 3.5, 12); ctx.fillRect(ax + 1.5, ay - 6, 3.5, 12); ctx.font = `700 6px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('Esc', ax + 12, ay + 13); ctx.restore(); }
   } finally { viewW = vw0; viewH = vh0; ctx.restore(); }
   if (state==='dying' && bossLoss && tState>.5){
     const a = Math.min(1,(tState-.5)*2);
@@ -9679,16 +9632,14 @@ function drawGame(){
   }
   drawItemGetOverlay();
   if (leverAct && leverAct.lb > 0){ const h = viewH*.09*leverAct.lb; ctx.fillStyle = INK; ctx.fillRect(0,0,viewW,h); ctx.fillRect(0,viewH-h,viewW,h); }
-  // viền khung nhìn
-  ctx.strokeStyle=INK; ctx.lineWidth=2/S; ctx.strokeRect(0,0,viewW,viewH);
+  uiOff();
 
   if (touchUI){
     ctx.setTransform(DPR,0,0,DPR,0,0);
     for (const b of BTN()){
       const held=[...ptrs.values()].includes(b.id);
-      ctx.lineWidth=2.5; ctx.strokeStyle=INK; ctx.fillStyle=held?INK:PAPER;
-      ctx.beginPath(); ctx.arc(b.x,b.y,34,0,Math.PI*2); ctx.fill(); ctx.stroke();
-      text(b.l,b.x,b.y+7,20,700,'center',held?PAPER:INK);
+      ctx.globalAlpha = held ? .85 : .42; ctx.fillStyle = held ? UI.gold : UI.bg; ctx.beginPath(); ctx.arc(b.x,b.y,34,0,Math.PI*2); ctx.fill(); ctx.globalAlpha = held ? 1 : .5; ctx.lineWidth = 1.6; ctx.strokeStyle = UI.ink; ctx.stroke(); ctx.globalAlpha = held ? 1 : .85;
+      text(b.l,b.x,b.y+7,20,700,'center',held ? UI.out : UI.ink); ctx.globalAlpha = 1;
     }
   }
 }
@@ -10525,7 +10476,7 @@ function drawTree(){
   ctx.textAlign = 'center'; for (const [b,x,y] of [['lua',128,528],['tro',632,528],['khoi',380,470]]){ const q = BRANCH[b], C = FCOL[b], L = SK_IDS.filter(v=>SK[v].b===b && !SK[v].b2), n = L.filter(has).length, w = 150, full = n===L.length; ctx.save(); ctx.translate(x,y); ctx.rotate((b==='lua' ? -.04 : b==='tro' ? .04 : 0)+Math.sin(t*1.1+x)*.01); if (full) glowAt(0,0,120,C[2],.5); box(-w/2,-19,w,40,9,full ? C[1] : '#5a3350',5); bR(full ? C[2] : '#7a4a68',-w/2+8,-14,w-16,3); ctx.font = `700 16px ${FONT}`; ol(q.name,0,4,full ? '#fff' : C[2],4); for (let i=0;i<L.length;i++) bC(i < n ? C[3] : '#2c1636',(i-(L.length-1)/2)*13,13,3.6); ctx.restore(); }
   for (const id of SK_IDS) if (id!==TREE.sel) drawNode(id,t,free); drawNode(TREE.sel,t,free);
   // Bấc đứng dưới gốc ngước nhìn
-  if (!treeHero) treeHero = makePlayer(0,0); { const p = treeHero; Object.assign(p,{x:499,y:606,vx:0,vy:0,ground:true,dashT:0,wall:0,face:-1,canDash:true,invT:0}); heroAnim(p,dt); ctx.save(); ctx.translate(510,642); ctx.scale(1.9,1.9); ctx.translate(-510,-640); glowAt(510,622,50,'#ffb45c',.35); drawHero(p); ctx.restore(); }
+  if (!treeHero) treeHero = makePlayer(0,0); { const p = treeHero; Object.assign(p,{x:499,y:606,vx:0,vy:0,ground:true,dashT:0,wall:0,face:-1,canDash:true,invT:0,spawnT:0}); heroAnim(p,dt); ctx.save(); ctx.translate(510,642); ctx.scale(1.9,1.9); ctx.translate(-510,-640); glowAt(510,622,50,'#ffb45c',.35); drawHero(p); ctx.restore(); }
   for (const q of TREE.sparks){ q.t += dt; q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 120*dt; ctx.globalAlpha = clamp(1-q.t/q.life,0,1); bC(q.c,q.x,q.y,4); } ctx.globalAlpha = 1; TREE.sparks = TREE.sparks.filter(q=>q.t < q.life); ctx.restore();
   // đầu trang
   { const g = ctx.createLinearGradient(0,0,0,head+16); g.addColorStop(0,'rgba(14,8,34,.92)'); g.addColorStop(1,'rgba(14,8,34,0)'); ctx.fillStyle = g; ctx.fillRect(0,0,W,head+16); }
@@ -10629,7 +10580,7 @@ const PAN_T = .75;
 function drawPlace(){ const q = PLACE; if (!q || state!=='play' || PAN || bossCS || pauseOpen || treeOpen || helpOpen || achOpen || reading) return; const T1 = q.big ? 5.5 : 4, a = Math.min(1, q.t/.7)*Math.min(1, (T1-q.t)/1), W = innerWidth, y = innerHeight*(q.big ? .36 : .34), fs = q.big ? clamp(W/18,30,60) : clamp(W/30,24,38), lw = clamp(W/60,15,20);
   ctx.save(); ctx.globalAlpha = clamp(a,0,1); ctx.textAlign = 'center'; ctx.font = `400 ${lw}px ${HAND}`; const ls = wrapText(q.line, Math.min(W*.8,640)), h = fs*2.1 + ls.length*lw*1.3 + (q.top ? 20 : 0), g = ctx.createRadialGradient(W/2,y,10,W/2,y,Math.min(W*.55,460)), c = hx3(PAL ? PAL.page : '#111111').join(','); g.addColorStop(0,`rgba(${c},.82)`); g.addColorStop(1,`rgba(${c},0)`); ctx.save(); ctx.translate(0,y); ctx.scale(1,h/Math.min(W*1.1,920)*1.5); ctx.translate(0,-y); ctx.fillStyle = g; ctx.fillRect(0,y-500,W,1000); ctx.restore();
   ctx.fillStyle = PAL ? PAL.pageInk : '#fff'; let yy = y - h/2 + fs*.8; if (q.top){ ctx.font = `700 15px ${FONT}`; ctx.fillStyle = PAL ? PAL.hue.gold : '#fff'; ctx.fillText(q.top, W/2, yy-fs*.4); yy += fs*.6; ctx.fillStyle = PAL ? PAL.pageInk : '#fff'; }
-  ctx.font = `400 ${fs}px ${HAND}`; ctx.fillText(q.title, W/2, yy); const r = Math.min(1, q.t/1.2)*Math.min(130, W*.2); ctx.strokeStyle = PAL ? PAL.hue.gold : '#fff'; ctx.lineWidth = 2; line(W/2-r, yy+fs*.35, W/2+r, yy+fs*.35); ctx.font = `400 ${lw}px ${HAND}`; ls.forEach((l,i)=>ctx.fillText(l, W/2, yy+fs*.35+lw*1.5+i*lw*1.3)); if (q.gain){ ctx.fillStyle = PAL ? PAL.hue.gold : '#fff'; ctx.font = `700 13px ${FONT}`; ctx.fillText(q.gain, W/2, yy+fs*.35+lw*1.5+ls.length*lw*1.3+4); } ctx.restore(); }
+  ctx.font = `700 ${fs*1.25}px ${DISP}`; ctx.fillText(q.title, W/2, yy); const r = Math.min(1, q.t/1.2)*Math.min(130, W*.2); ctx.strokeStyle = PAL ? PAL.hue.gold : '#fff'; ctx.lineWidth = 2; line(W/2-r, yy+fs*.35, W/2+r, yy+fs*.35); ctx.font = `400 ${lw}px ${HAND}`; ls.forEach((l,i)=>ctx.fillText(l, W/2, yy+fs*.35+lw*1.5+i*lw*1.3)); if (q.gain){ ctx.fillStyle = PAL ? PAL.hue.gold : '#fff'; ctx.font = `700 13px ${FONT}`; ctx.fillText(q.gain, W/2, yy+fs*.35+lw*1.5+ls.length*lw*1.3+4); } ctx.restore(); }
 { const o = draw; draw = () => { o(); ctx.setTransform(DPR,0,0,DPR,0,0); drawPlace(); if (fadeIn > 0 && state!=='story'){ ctx.globalAlpha = fadeIn; ctx.fillStyle = '#0a0712'; ctx.fillRect(0,0,innerWidth,innerHeight); ctx.globalAlpha = 1; } }; }
 
 // ===== SỔ TAY (Tab): bản đồ, bùa, trang phục, quái vật, thử thách =====
@@ -11342,6 +11293,86 @@ drawCombatFX = () => { drawBossFX(); const I = PAL===SEA_PAL ? '#e08aff' : INK;
   const p = player; if (p.charging && p.charge >= TAP_CH){ const V = VIAL[reagent]||VIAL.base, pr = predictFlask(effCh(p.charge),p.faceS >= 0 ? 1 : -1); pr.pts.forEach((q,i)=>{ ctx.globalAlpha = .95-i/pr.pts.length*.5; const s = 2.6-i/pr.pts.length*1.2; bC(fc(FX.ink),q[0],q[1],s+1); bC(fc(V.hi),q[0],q[1],s); }); ctx.globalAlpha = 1;
     if (pr.land){ ctx.save(); ctx.translate(...pr.land); ctx.rotate(clock*.8); for (const [w,c] of [[4,FX.ink],[1.8,V.hi]]){ ctx.strokeStyle = fc(c); ctx.lineWidth = w; for (let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(0,0,SPLASH_R*.5,i*Math.PI/2+.25,i*Math.PI/2+1.2); ctx.stroke(); } } ctx.restore(); }
     const v = Math.round((FLASK_V0+(FLASK_V1-FLASK_V0)*effCh(p.charge))/T*10)/10; ctx.fillStyle = I; ctx.font = `700 10px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(`v₀ = ${v} ô/s · θ = 52°`,p.x+11,p.y-46); } };
+
+// ===== GIAO DIỆN & ÁNH SÁNG: tràn màn hình, kính mực tối, một hệ chữ, một hệ màu =====
+// Quy ước màu giao diện: lửa = máu, tím = mực, vàng = đang chọn / việc cần làm, kem = chữ
+const UI = {bg:'#170e20', ink:'#fff2da', dim:'#bfaec2', gold:'#ffc95c', fire:'#ff8a3c', vio:'#8f6bff', out:'#0a0612'};
+let UIR = false; const uiOn = () => { INK = UI.ink; PAPER = UI.bg; UIR = true; }, uiOff = () => { UIR = false; };
+// các bảng cũ tự bo góc và đổi viền dày thành viền mảnh khi đang vẽ giao diện
+{ const C = CanvasRenderingContext2D.prototype, F = C.fillRect, R = C.strokeRect; C.fillRect = function(x,y,w,h){ if (UIR && w > 40 && h > 15 && w < innerWidth*.98 && this.fillStyle===UI.bg){ const a = this.globalAlpha; this.globalAlpha = a*.93; this.beginPath(); this.roundRect(x,y,w,h,8); this.fill(); this.globalAlpha = a; } else F.call(this,x,y,w,h); };
+  C.strokeRect = function(x,y,w,h){ if (UIR && w > 40 && h > 15){ const a = this.globalAlpha, l = this.lineWidth; this.globalAlpha = a*.28; this.lineWidth = 1; this.beginPath(); this.roundRect(x,y,w,h,8); this.stroke(); this.globalAlpha = a; this.lineWidth = l; } else R.call(this,x,y,w,h); }; }
+function glass(x, y, w, h, r=9, a=.86){ ctx.save(); const g0 = ctx.globalAlpha; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.globalAlpha = g0*a; ctx.fillStyle = UI.bg; ctx.fill(); ctx.globalAlpha = g0*.2; ctx.strokeStyle = UI.ink; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+function uiText(s, x, y, size, w=400, col=UI.ink, al='left', shadow=true){ ctx.font = `${w} ${size}px ${FONT}`; ctx.textAlign = al; if (shadow){ ctx.lineJoin = 'round'; ctx.strokeStyle = UI.out; ctx.lineWidth = Math.max(2,size*.22); const a = ctx.globalAlpha; ctx.globalAlpha = a*.75; ctx.strokeText(s,x,y); ctx.globalAlpha = a; } ctx.fillStyle = col; ctx.fillText(s,x,y); }
+
+// ---- góc trái: máu, mực, lọ. Không hộp nền, chỉ có bóng tối mờ ở góc để luôn đọc được ----
+const hpWas = {v:5, t:0};
+function drawVitals(){ const p = player, L = LEVELS[lvl], cb = L.combat, t = clock, x0 = 20; let y = 30; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+  if (p.hp < hpWas.v) hpWas.t = .5; hpWas.v = p.hp; hpWas.t = Math.max(0,hpWas.t-1/60);
+  if (cb){ for (let i=0;i<HP_MAX;i++){ const x = x0+9+i*22, on = i < p.hp, last = on && p.hp===1, k = last ? 1+Math.sin(t*9)*.14 : 1, sh = hpWas.t > 0 ? Math.sin(t*70+i)*2.4*hpWas.t : 0, F = (h,w,c)=>tongue(x+sh,y+6,h*k,w,on ? t*.55+i : 0,c); if (on) glowAt(x,y-3,20,UI.fire,.38); F(27,9.6,UI.out); if (on){ F(23,7.4,last ? '#e03a2c' : '#e8542a'); F(15,4.6,'#ffab42'); F(7.5,2.4,'#fff0b8'); } else F(22,6.8,'#3a2a44'); } y += 25; }
+  // thanh mực: ngòi bút dẹt, vạch chia theo từng lần lướt
+  const w = 146, h = 9, lv = clamp(manaShow/MANA_MAX,0,1), bad = manaFlash > 0, sx = bad ? Math.sin(t*70)*2.5 : 0, bar = (e)=>{ ctx.beginPath(); ctx.moveTo(x0+sx+4-e,y-e); ctx.lineTo(x0+sx+w,y-e); ctx.lineTo(x0+sx+w+16+e*1.6,y+h/2); ctx.lineTo(x0+sx+w,y+h+e); ctx.lineTo(x0+sx+4-e,y+h+e); ctx.quadraticCurveTo(x0+sx-e,y+h/2,x0+sx+4-e,y-e); ctx.closePath(); };
+  bar(2.4); ctx.fillStyle = UI.out; ctx.fill(); bar(0); ctx.fillStyle = bad ? '#6a1a2c' : '#33254a'; ctx.fill(); ctx.save(); bar(0); ctx.clip(); const fx = x0+sx+(w+15)*lv, g = ctx.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'#b49aff'); g.addColorStop(.45,'#8560f4'); g.addColorStop(1,'#5a36c4'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0-4,y-2); ctx.lineTo(fx,y-2); for (let q=0;q<=h+2;q+=2) ctx.lineTo(fx+Math.sin(t*5+q*.8)*1.4,y+q); ctx.lineTo(x0-4,y+h+2); ctx.fill(); ctx.fillStyle = UI.out; for (let v=MANA_DASH;v<MANA_MAX;v+=MANA_DASH) ctx.fillRect(x0+sx+w*v/MANA_MAX,y,1.6,h); ctx.restore(); if (bad) uiText('hết mực',x0+w+24,y+9,11,700,'#ff8a8a'); y += 32;
+  if (cb){ const RL = reagentList(), LAB = {acid:'HCl',base:'NaOH',h2so4:'H₂SO₄',tnt:'TNT'}; RL.forEach((k,i)=>{ const on = k===reagent, x = x0+15+i*42, n = ammo[k]||0, out = k!=='tnt' && !n, bump = on && swapFx ? 1+Math.sin(Math.min(1,swapFx.t/.4)*Math.PI)*.25 : 1; ctx.save(); ctx.translate(x,y+4); ctx.scale(bump,bump); if (on) glowAt(0,0,30,VIAL[k].hi,.4); bC(UI.out,0,0,on ? 18.5 : 16); bC(on ? '#3a2852' : '#20152c',0,0,on ? 16 : 14.4); if (on){ ctx.strokeStyle = UI.gold; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0,0,16,0,7); ctx.stroke(); } ctx.globalAlpha *= out ? .3 : on ? 1 : .62; flaskIcon(0,2,k,on && swapFx ? Math.sin(swapFx.t*30)*.3*(1-Math.min(1,swapFx.t/SWAP_DUR)) : 0,on ? 1.3 : 1.05); ctx.restore(); if (k!=='tnt') uiText(n > 99 ? '99+' : String(n),x+14,y+20,10,700,out ? '#ff7a6a' : on ? UI.ink : UI.dim,'center'); });
+    const x = x0+RL.length*42+10; uiText(LAB[reagent],x,y+(touchUI ? 8 : 2),13,700); if (!touchUI) uiText('F ném  ·  X đổi',x,y+16,10,400,UI.dim); }
+  ctx.restore(); }
+drawManaHUD = drawVitals;
+
+// ---- góc phải: năm nút tròn nhỏ ----
+const MB = {snd:{x:0}, ach:{x:0}, pause:{x:0}};
+const MICO = { snd:(x,y)=>{ ctx.beginPath(); ctx.moveTo(x-7,y-3); ctx.lineTo(x-4,y-3); ctx.lineTo(x,y-6.5); ctx.lineTo(x,y+6.5); ctx.lineTo(x-4,y+3); ctx.lineTo(x-7,y+3); ctx.closePath(); ctx.fill(); if (SFX.muted){ line(x+3,y-3,x+8,y+3); line(x+8,y-3,x+3,y+3); } else for (const r of [4,7.4]){ ctx.beginPath(); ctx.arc(x+1,y,r,-.8,.8); ctx.stroke(); } },
+  ach:(x,y)=>{ ctx.beginPath(); for (let j=0;j<10;j++){ const a = -Math.PI/2+j*Math.PI/5, r = j%2 ? 3.3 : 7.6; ctx.lineTo(x+Math.cos(a)*r,y+.6+Math.sin(a)*r); } ctx.closePath(); ctx.fill(); }, pause:(x,y)=>{ ctx.fillRect(x-4.6,y-5.5,3.2,11); ctx.fillRect(x+1.4,y-5.5,3.2,11); },
+  tree:(x,y)=>{ line(x,y+7,x,y-1); line(x,y+2,x-5,y-3); line(x,y+2,x+5,y-3); for (const [a,b] of [[0,-4.5],[-5.4,-3.6],[5.4,-3.6]]) bC(UI.ink,x+a,y+b,2.5); }, hub:(x,y)=>{ ctx.beginPath(); ctx.moveTo(x-7.5,y-4.6); ctx.lineTo(x-2.6,y-6.4); ctx.lineTo(x+2.6,y-4.6); ctx.lineTo(x+7.5,y-6.4); ctx.lineTo(x+7.5,y+4.6); ctx.lineTo(x+2.6,y+6.4); ctx.lineTo(x-2.6,y+4.6); ctx.lineTo(x-7.5,y+6.4); ctx.closePath(); ctx.stroke(); line(x-2.6,y-6.4,x-2.6,y+4.6); line(x+2.6,y-4.6,x+2.6,y+6.4); } };
+drawSkillHUD = () => { const vw = viewW, t = clock, free = emberFree(), up = SK_IDS.some(k=>!has(k) && skOpen(k) && SK[k].cost <= free); [['pause','Esc'],['hub','Tab'],['tree','K'],['ach','T'],['snd','M']].forEach(([k,key],i)=>{ const x = vw-24-i*34, y = 29; (k==='tree' ? TREE_BTN : k==='hub' ? HUB_BTN : MB[k]).x = x; ctx.save(); const hot = k==='tree' && up; if (hot) glowAt(x,y,26,UI.gold,.35+.2*Math.sin(t*4)); bC(UI.out,x,y,14.6); bC('#2a1c3a',x,y,13); ctx.strokeStyle = ctx.fillStyle = hot ? UI.gold : UI.ink; ctx.lineWidth = 1.6; ctx.lineCap = ctx.lineJoin = 'round'; MICO[k](x,y); if (hot) bC('#ff5a3c',x+10,y-10,3.6); if (!touchUI){ ctx.globalAlpha *= .72; uiText(key,x,y+25,8,600,UI.ink,'center'); } ctx.restore(); });
+  const A = [['l4','G',novaCd,NOVA_CD,NOVA_COST],['k4','B',slowCd,SLOW_CD,SLOW_COST],['f1','↓G',metCd,MET_CD,MET_COST],['f2','↓B',mark ? 0 : markCd,MARK_CD,MARK_COST]].filter(q=>has(q[0])); if (!A.length) return; const x0 = 34, y0 = touchUI ? (LEVELS[lvl].combat ? 136 : 74) : viewH-40;
+  A.forEach(([id,key,cd,max,cost],i)=>{ const x = x0+i*42, ok = cd <= 0 && (mana >= cost || dev.ink), C = FCOL[SK[id].b]; ctx.save(); if (ok) glowAt(x,y0,26,C[2],.3); bC(UI.out,x,y0,17.6); bC(ok ? C[0] : '#20152c',x,y0,15.6); if (cd > 0){ ctx.fillStyle = 'rgba(255,242,218,.16)'; ctx.beginPath(); ctx.moveTo(x,y0); ctx.arc(x,y0,15.6,-Math.PI/2,-Math.PI/2+cd/max*6.283); ctx.fill(); } ctx.strokeStyle = ok ? C[2] : '#5a4a68'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x,y0,15.6,0,7); ctx.stroke(); ctx.save(); ctx.translate(x,y0); ctx.scale(.72,.72); skIcon(id,ok ? UI.ink : '#8a7a98'); ctx.restore(); if (cd > 0) uiText(Math.ceil(cd)+'',x,y0+5,13,700,UI.ink,'center'); if (!touchUI) uiText(key,x,y0+28,9,700,ok ? UI.ink : UI.dim,'center'); ctx.restore(); }); };
+
+// ---- ghi chú khoa học ----
+drawNotes = () => { notesBox = null; const L = LEVELS[lvl]; if (!L.notes || noteT<=0 || bossCS || reading || (boss && boss.engaged && !boss.dead)) return; const n = L.notes[curSeg]; if (!n) return; const a = clamp(Math.min(1,noteT*1.5,(9-noteT)*4),0,1), compact = mathBusy && L.math, w = compact ? Math.min(220,viewW-260) : Math.min(286,viewW-190), fs = w < 270 ? 10 : 11.5, lh = fs*1.55, x = viewW-w-12, y = 66; ctx.font = `400 ${fs}px ${FONT}`; const ls = compact ? [] : n.slice(1).flatMap(s=>wrapText(s,w-28)), h = compact ? 27 : 32+ls.length*lh+7; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x+(1-a)*16,y); glass(0,0,w,h); ctx.fillStyle = UI.gold; ctx.beginPath(); ctx.roundRect(0,8,3,h-16,1.5); ctx.fill(); uiText(n[0],14,18,11,700,UI.gold,'left',false); uiText(touchUI ? '✕' : '✕ N',w-12,18,10,600,UI.dim,'right',false); ls.forEach((s,i)=>uiText(s,14,36+i*lh,fs,400,UI.ink,'left',false)); notesBox = {x,y,w,h}; ctx.restore(); };
+// ---- lời quạ ----
+let crowBox = null; const popY = u => crowBox && u.x > crowBox.x-90 && u.x < crowBox.x+crowBox.w+90 && u.y > crowBox.y-4 && u.y < crowBox.y+crowBox.h+16 ? crowBox.y-8 : u.y;
+drawCrow = (o={}) => { const c = crow; if (!o.noBody || o.noBody && !(c && c.say)) crowBox = null; if (!c) return; if (!o.noBody) drawCrowBody(c.x,c.y,c.face,c.flap,c.perch); if (!c.say) return; ctx.font = `400 15px ${HAND}`; const ls = wrapText(c.say,196), w = Math.min(220,Math.max(...ls.map(l=>ctx.measureText(l).width))+22), h = ls.length*17+13; let bx = clamp(c.x-w/2,camX+8,camX+viewW-w-8), by = Math.max(c.y-24-h,camY+(LEVELS[lvl].combat ? 84 : 50)); if (notesBox && noteT > .3 && by-camY < (notesBox.y+notesBox.h)*HK+4){ const lim = camX+notesBox.x*HK-w-8; if (bx > lim){ if (lim > camX+150) bx = lim; else by = camY+(notesBox.y+notesBox.h)*HK+6; } } const a = Math.min(1,c.sayT*2), tx = clamp(c.x,bx+14,bx+w-14); crowBox = {x:bx,y:by,w,h}; ctx.save(); ctx.globalAlpha = a; const S1_ = q=>{ ctx.beginPath(); ctx.roundRect(bx,by,w,h,10); ctx.moveTo(tx-6,by+h-1); ctx.lineTo(tx+(c.x > tx ? 3 : c.x < tx ? -3 : 0),by+h+8); ctx.lineTo(tx+6,by+h-1); }; S1_(); ctx.globalAlpha = a*.35; ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = a*.95; ctx.fillStyle = '#fff4e0'; ctx.fill(); ctx.globalAlpha = a; ctx.fillStyle = '#2a1830'; ctx.textAlign = 'left'; ls.forEach((l,i)=>ctx.fillText(l,bx+11,by+19+i*17)); ctx.restore(); };
+// ---- mẹo điều khiển và gợi ý: luôn chỉ một dòng ở giữa đáy màn hình ----
+const uiKey = (x,y,k,s=1)=>{ ctx.font = `700 ${12*s}px ${FONT}`; const w = Math.max(24*s,ctx.measureText(k).width+14*s), h = 24*s; ctx.beginPath(); ctx.roundRect(x,y-h/2+2.4,w,h,6); ctx.fillStyle = '#8a7a90'; ctx.fill(); ctx.beginPath(); ctx.roundRect(x,y-h/2,w,h,6); ctx.fillStyle = UI.ink; ctx.fill(); ctx.fillStyle = UI.out; ctx.textAlign = 'center'; ctx.fillText(k,x+w/2,y+4.4*s); return w; };
+const TL = () => innerWidth > innerHeight && (touchUI || (LEVELS[lvl] && LEVELS[lvl].math && quizCardH > 0)), botY = ()=> OY+(viewH-(LEVELS[lvl] && LEVELS[lvl].math ? quizCardH : 0))*S-16;
+drawTip = () => { tipTopView = null; if (state!=='play' || pauseOpen || treeOpen || (typeof HUB!=='undefined' && HUB.open)) return; if (!tip) return drawHint(); const a = Math.min(1,tip.t*5,(tip.life-tip.t)*2.5); if (a <= 0) return; const vw = viewW*S, fs = clamp(vw/60,13,16), lh = fs*1.4; ctx.save(); ctx.font = `700 12px ${FONT}`; const kw = tip.keys.reduce((s,k)=>s+Math.max(24,ctx.measureText(k).width+14)+6,0); ctx.font = `400 ${fs}px ${FONT}`; const maxW = TL() ? vw*.4 : Math.min(vw-28,600), ls = wrapText(tip.text,maxW-kw-40), w = Math.min(maxW,kw+36+Math.max(...ls.map(l=>ctx.measureText(l).width))+(tip.ok ? 24 : 0)), h = Math.max(44,ls.length*lh+20), x = OX+(TL() ? vw*.47-w/2 : (vw-w)/2), y = (TL() ? OY+10 : botY()-h)+(1-Math.min(1,tip.t*5))*10; tipTopView = touchUI || TL() ? null : (y-6-OY)/S; ctx.globalAlpha = a; glass(x,y,w,h,12,.9); if (tip.ok){ ctx.strokeStyle = '#8ee06a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x,y,w,h,12); ctx.stroke(); } let kx = x+14; for (const k of tip.keys) kx += uiKey(kx,y+h/2,k)+6; if (tip.keys.length) kx += 5; ls.forEach((l,i)=>uiText(l,kx,y+h/2-(ls.length-1)*lh/2+fs*.36+i*lh,fs,400,UI.ink,'left',false)); if (tip.ok) uiText('✓',x+w-14,y+h/2+6,17,700,'#8ee06a','right',false); ctx.restore(); };
+function drawHint(){ if (bossCS || reading || helpOpen || achOpen || PLACE || (boss && boss.engaged) || (mboss && mboss.engaged) || (cboss && cboss.engaged)) return; const jam = jamT > 0, s = jam ? 'Kẹt rồi. Có gì đó đang chắn chỗ đó.' : LEVELS[lvl].hints[curSeg], a = jam ? 1 : clamp((msgT+4)*1.4,0,1); if (!s || a <= 0) return; const vw = viewW*S, fs = clamp(vw/64,12.5,15), lh = fs*1.4; ctx.save(); ctx.font = `400 ${fs}px ${FONT}`; const ls = wrapText(s,TL() ? vw*.38 : Math.min(vw-50,620,!touchUI && skills.size ? vw-2*(40+42*['l4','k4','f1','f2'].filter(has).length)*S*HK : 9e9)), w = Math.max(...ls.map(l=>ctx.measureText(l).width))+32, h = ls.length*lh+15, x = OX+(TL() ? vw*.47-w/2 : (vw-w)/2), y = TL() ? OY+10 : botY()-h; ctx.globalAlpha = a; glass(x,y,w,h,h/2 < 20 ? h/2 : 14,.72); ls.forEach((l,i)=>uiText(l,x+w/2,y+7.5+fs+i*lh,fs,400,UI.ink,'center',false)); ctx.restore(); }
+// ---- mũi tên chỉ lối ra: ba nét chevron sáng dần ----
+drawExitArrow = () => { const E = (tiles.E||[])[0]; if (!E || state!=='play' || reading) return; const sx = E.x*T+T/2-camX, sy = E.y*T-camY; if (sx > 0 && sx < viewW && sy > 0 && sy < viewH) return; const cx = clamp(sx,26,viewW-26), cy = clamp(sy,96,viewH-60), g = Math.atan2(sy-cy,sx-cx); ctx.save(); ctx.translate(cx,cy); ctx.rotate(g); ctx.lineCap = ctx.lineJoin = 'round'; for (let i=0;i<3;i++){ const a = .25+.75*Math.max(0,Math.sin(clock*4-i*.9)), x = -11+i*9; for (const [w,c,q] of [[5.4,UI.out,.6],[2.6,UI.gold,1]]){ ctx.globalAlpha = a*q; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x-3,-7); ctx.lineTo(x+4,0); ctx.lineTo(x-3,7); ctx.stroke(); } } ctx.restore(); };
+
+// ---- ánh sáng: sương sâu, bóng tiếp đất, tối viền ----
+function drawHaze(){ if (!PAL || !PAL.sky || PERF.low) return; const s = PAL.sky, c = hx3(mixc(s[1],s[2],.6)).join(','), g = ctx.createLinearGradient(0,viewH*.3,0,viewH); g.addColorStop(0,`rgba(${c},0)`); g.addColorStop(1,`rgba(${c},.42)`); ctx.fillStyle = g; ctx.fillRect(0,viewH*.3,viewW,viewH*.7); }
+function drawShadows(){ if (LEVELS[lvl].secret) return; ctx.save(); ctx.fillStyle = PAL ? PAL.ink : '#000'; const S1_ = (x,y,w)=>{ const tx = Math.floor(x/T); let ty = Math.floor((y-2)/T), n = 0; while (n < 5 && ty < GH && !solid(tx,ty)){ ty++; n++; } if (n >= 5 || ty >= GH) return; const q = clamp(1-(ty*T-y)/170,0,1); if (q <= 0) return; ctx.globalAlpha = .42*q; ctx.beginPath(); ctx.ellipse(x,ty*T+1.5,w*(.5+.5*q),3.4*q+.8,0,0,7); ctx.fill(); ctx.globalAlpha = .3*q; ctx.beginPath(); ctx.ellipse(x,ty*T+1.5,w*1.5*(.5+.5*q),4.6*q+.8,0,0,7); ctx.fill(); }; if (player && !player.rope) S1_(player.x+11,player.y+player.h,13); for (const e of enemies) if (!e.dead && e.x > camX-60 && e.x < camX+viewW+60) S1_(e.x+e.w/2,e.y+e.h,e.w*.55); for (const b of boxes) S1_(b.x+b.w/2,b.y+b.h,b.w*.55); ctx.restore(); }
+let gradeCv = null; function drawGrade(){ if (!gradeCv){ gradeCv = document.createElement('canvas'); gradeCv.width = 320; gradeCv.height = 180; const c = gradeCv.getContext('2d'), r = c.createRadialGradient(160,92,62,160,92,205); r.addColorStop(0,'rgba(8,4,18,0)'); r.addColorStop(.6,'rgba(8,4,18,.16)'); r.addColorStop(1,'rgba(8,4,18,.66)'); c.fillStyle = r; c.fillRect(0,0,320,180); for (const x of [20,300]){ const g = c.createRadialGradient(x,6,4,x,6,x < 100 ? 120 : 84); g.addColorStop(0,`rgba(8,4,18,${x < 100 ? .62 : .5})`); g.addColorStop(1,'rgba(8,4,18,0)'); c.fillStyle = g; c.fillRect(0,0,320,180); } } ctx.save(); ctx.globalAlpha = LEVELS[lvl].secret ? .5*hudFade : 1; ctx.imageSmoothingEnabled = true; ctx.drawImage(gradeCv,0,0,viewW,viewH); ctx.restore(); }
+// ---- mép đất: mép sơn sáng phía trên thay cho nét kẻ nháp. Nơi tự nhiên thì chảy mực, nơi xây dựng thì có nẹp ----
+const LIP_WILD = new Set(['bio','bio_cell','bio_blood','bio_fungus','ruins','rift','vault','graph','abyss','ice','forge']), hasLip = () => PAL && EARTH_SET[setKind()];
+{ const o = earthDecor; earthDecor = (x0,x1) => { o(x0,x1); const kind = setKind(); if (!hasLip()) return; const s = TN.s, wild = LIP_WILD.has(kind), top = mixc(mixc(s[1],s[2],.62),'#fff2da',.12), mid = mixc(PAL.ink,s[1],.62), sol = (x,y)=> x<0||x>=GW||y<0||y>=GH || grid[y][x]==='#'; ctx.save();
+  for (let x=x0;x<=x1;x++) for (let y=0;y<GH;y++){ if (!sol(x,y)) continue; const X = x*T, Y = y*T; ctx.globalAlpha = 1;
+    if (y < GH-1 && !sol(x,y+1)){ ctx.fillStyle = mid; ctx.globalAlpha = .5; ctx.fillRect(X,Y+T-2.4,T,2.4); if (wild){ ctx.globalAlpha = 1; ctx.fillStyle = PAL.ink; for (let i=0;i<4;i++){ const h = crand(x*5+y*3+i)*13, u = X+4+i*10; ctx.beginPath(); ctx.moveTo(u-4,Y+T-.5); ctx.quadraticCurveTo(u,Y+T+1,u,Y+T+h); ctx.quadraticCurveTo(u,Y+T+1,u+4,Y+T-.5); ctx.fill(); } } }
+    for (const d of [-1,1]) if (x+d >= 0 && x+d < GW && !sol(x+d,y)){ ctx.globalAlpha = .55; ctx.fillStyle = mid; ctx.fillRect(d < 0 ? X : X+T-2.6,Y,2.6,T); ctx.globalAlpha = .5; ctx.fillStyle = top; ctx.fillRect(d < 0 ? X : X+T-1,Y,1,T); }
+    if (y && !sol(x,y-1)){ ctx.globalAlpha = 1; ctx.fillStyle = mid; if (wild){ ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+T,Y); ctx.lineTo(X+T,Y+5); for (let i=4;i>0;i--){ const u = X+i*8, h = 5+crand(x*7+i+y)*8; ctx.quadraticCurveTo(u+4,Y+4,u,Y+h); ctx.quadraticCurveTo(u-3,Y+4,u-4,Y+5); } ctx.lineTo(X,Y+5); ctx.closePath(); ctx.fill(); } else { ctx.fillRect(X,Y,T,8); ctx.fillStyle = PAL.ink; ctx.globalAlpha = .7; ctx.fillRect(X,Y+8,T,2); ctx.fillRect(X+(x%2 ? 0 : 20),Y+2,1.4,6); ctx.globalAlpha = .5; ctx.fillStyle = top; ctx.beginPath(); ctx.arc(X+(x%2 ? 6 : 26),Y+5,1.1,0,7); ctx.fill(); }
+      ctx.globalAlpha = 1; ctx.fillStyle = top; ctx.fillRect(X,Y,T,2); const l = !sol(x-1,y) && x > 0, r = !sol(x+1,y) && x < GW-1; if (l) ctx.fillRect(X,Y,2,9); if (r) ctx.fillRect(X+T-2,Y,2,9); if (wild) for (let i=0;i<3;i++) if (crand(x*3+i*11+y) > .5){ const u = X+5+i*13; ctx.beginPath(); ctx.moveTo(u-2.4,Y+.6); ctx.lineTo(u+(crand(x+i)-.5)*5,Y-3-crand(i+x*2)*4); ctx.lineTo(u+2.4,Y+.6); ctx.fill(); } } } ctx.restore(); }; }
+
+// ---- màn hình mở đầu ----
+let titleHero = null, titleT = 0;
+function drawTitle(){ const W = innerWidth, H = innerHeight, now = performance.now(), dt = Math.min(.05,(now-titleT)/1000)||0, t = now/1000, port = W < H*1.05, pal0 = PAL, i0 = INK, p0 = PAPER; titleT = now; PAL = filmPal(null); try { ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; const mr = Math.min(W*(port ? .36 : .25),H*.36), mx = port ? W*.5 : W*.7, my = H*(port ? .34 : .42), k = Math.min(H/300,W/(port ? 210 : 420))*(port ? .92 : 1), gx = mx, gy = port ? H*.56 : H*.76; drawGrove(W,H,t,mx,my,mr);
+    // vách đá nơi Bấc đứng
+    const cl = [[-W,H+20],[gx-k*40-(port ? W*.12 : W*.1),H+20],[gx-k*46,gy+k*34],[gx-k*38,gy+k*9],[gx-k*26,gy+k*2],[gx,gy],[gx+k*24,gy+k*1.5],[gx+k*44,gy+k*7],[gx+k*62,gy+k*26],[W+60,gy+k*46],[W+60,H+20]]; ctx.fillStyle = '#0e0718'; ctx.beginPath(); cl.slice(1).forEach(p=>ctx.lineTo(...p)); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#e88a5a'; ctx.lineWidth = Math.max(2,k*.9); ctx.beginPath(); cl.slice(3,9).forEach(p=>ctx.lineTo(...p)); ctx.stroke(); ctx.strokeStyle = 'rgba(232,138,90,.25)'; for (const [a,b,c,d] of [[-20,14,-12,34],[8,10,14,26],[30,16,26,40]]) line(gx+a*k,gy+b*k,gx+c*k,gy+d*k);
+    if (!titleHero) titleHero = makePlayer(0,0); Object.assign(titleHero,{x:0,y:0,vx:0,vy:0,ground:true,dashT:0,wall:0,face:-1,canDash:true,invT:0,spawnT:0}); heroAnim(titleHero,dt); const hz = k*1.5; ctx.save(); ctx.translate(gx-11*hz,gy-33.4*hz); ctx.scale(hz,hz); glowAt(11,2,46,'#ff9a4a',.5); drawHero(titleHero); ctx.restore(); const ca = t*.5; drawCrowBody(gx+Math.cos(ca)*mr*.62,my-mr*.2+Math.sin(ca*2)*mr*.16,Math.sin(ca) > 0 ? -1 : 1,t*9,false,k*.9);
+    { const g = port ? ctx.createLinearGradient(0,H*.5,0,H) : ctx.createLinearGradient(0,0,W*.62,0); g.addColorStop(0,port ? 'rgba(12,6,24,0)' : 'rgba(12,6,24,.86)'); g.addColorStop(port ? .4 : 1,port ? 'rgba(12,6,24,.9)' : 'rgba(12,6,24,0)'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H); }
+    const x = port ? W/2 : Math.max(28,W*.065), al = port ? 'center' : 'left', fs = port ? Math.min(W*.2,104) : clamp(Math.min(W*.115,H*.23),54,156); let y = port ? H*.68 : H*.36; ctx.textAlign = al; ctx.font = `700 ${fs}px ${DISP}`; ctx.strokeStyle = '#0a0612'; ctx.lineWidth = fs*.09; ctx.strokeText('Phòng Kín',x,y); const g = ctx.createLinearGradient(0,y-fs*.8,0,y+fs*.2); g.addColorStop(0,'#fff6e2'); g.addColorStop(.55,'#ffd08a'); g.addColorStop(1,'#f0703c'); ctx.fillStyle = g; ctx.fillText('Phòng Kín',x,y);
+    y += fs*.42; ctx.font = `400 ${clamp(W/48,15,22)}px ${HAND}`; ctx.fillStyle = '#f2d8c4'; ctx.fillText('Sợi bấc thứ 214 tỉnh dậy dưới đáy hố.',x,y); const sv = loadSave(), bw = Math.min(port ? W-56 : 330,360), bh = clamp(H*.075,38,50), bx = port ? (W-bw)/2 : x; y += clamp(H*.055,16,40);
+    glowAt(bx+bw/2,y+bh/2,bw*.55,'#ffb45c',.22+.08*Math.sin(t*3)); ctx.beginPath(); ctx.roundRect(bx,y,bw,bh,12); ctx.fillStyle = UI.gold; ctx.fill(); ctx.fillStyle = '#24122c'; ctx.textAlign = 'center'; const lb = sv ? 'Tiếp tục' : 'Bắt đầu', sub = sv ? `Chương ${chOf(sv.lvl)} · ${LEVELS[sv.lvl].name}` : ''; ctx.font = `700 ${bh*.36}px ${FONT}`; ctx.fillText(lb,bx+bw/2,y+bh*(sub ? .46 : .63)); if (sub){ ctx.font = `400 ${bh*.25}px ${FONT}`; ctx.fillText(sub,bx+bw/2,y+bh*.79); } y += bh+10;
+    if (sv){ const b2 = bh*.8; titleNewBtn = {x:bx,y,w:bw,h:b2}; glass(bx,y,bw,b2,11,.7); uiText(touchUI ? 'Chơi mới' : 'Chơi mới  (N)',bx+bw/2,y+b2*.64,b2*.36,600,UI.ink,'center',false); y += b2+8; } else titleNewBtn = null;
+    if (H > 420){ const q = clamp(W/90,10.5,13); uiText(`Thành tựu ${achGot.size}/${Object.keys(ACH).length}   ·   Kỷ vật ${memGot.size}/${MEM_TOTAL}   ·   Ký ức ẩn ${memDone.size}/${KYUC_TOTAL}${trueEnding() ? '   ·   ✦ Kết thật' : ''}`,port ? W/2 : x,y+16,q,400,UI.dim,al,false); if (!port) uiText(PAD.on ? 'A nhảy   ·   B lướt   ·   X ném   ·   Y tương tác' : '← → đi   ·   ↑ nhảy   ·   Q lướt   ·   F ném lọ   ·   E tương tác   ·   H hướng dẫn',x,H-26,q,400,'#d8c4c8','left',false); }
+    ctx.restore(); } finally { PAL = pal0; INK = i0; PAPER = p0; } }
+keycap = (x,y,k,big) => uiKey(x,y,k,big ? 1.2 : .86);
+// bảng thành tựu: lưới thẻ, mỗi thẻ một huy hiệu
+drawAchPanel = () => { const W = innerWidth, H = innerHeight, ids = Object.keys(ACH), n = W > 760 ? 3 : W > 480 ? 2 : 1, w = Math.min(W-24,n===3 ? 900 : 620), rows = Math.ceil(ids.length/n), rh = clamp((H-110)/rows,n===1 ? 22 : 26,50), h = Math.min(H-16,76+rows*rh+10), x = (W-w)/2, y = (H-h)/2, cw = (w-32)/n, two = rh > 33; ctx.save(); ctx.fillStyle = 'rgba(10,6,18,.76)'; ctx.fillRect(0,0,W,H); glass(x,y,w,h,14,.97); ctx.textAlign = 'left'; ctx.font = `700 30px ${DISP}`; ctx.fillStyle = UI.gold; ctx.fillText('Thành tựu',x+20,y+38); const tw = ctx.measureText('Thành tựu').width, bw = Math.min(170,w-tw-180); uiText(`${achGot.size}/${ids.length}`,x+tw+32,y+36,14,700,UI.ink,'left',false); if (bw > 40){ ctx.fillStyle = '#33254a'; ctx.beginPath(); ctx.roundRect(x+tw+84,y+27,bw,8,4); ctx.fill(); if (achGot.size){ ctx.fillStyle = UI.gold; ctx.beginPath(); ctx.roundRect(x+tw+84,y+27,Math.max(8,bw*achGot.size/ids.length),8,4); ctx.fill(); } } uiText(touchUI ? 'chạm để đóng' : 'T / Esc đóng',x+w-18,y+36,11,400,UI.dim,'right',false);
+  ids.forEach((id,i)=>{ const got = achGot.has(id), hid = ACH[id][2] && !got, [nm,ds] = hid ? ['???','Thành tựu ẩn'] : ACH[id], cx = x+16+(i%n)*cw, cy = y+60+Math.floor(i/n)*rh, r = two ? 12 : 8; ctx.fillStyle = got ? 'rgba(255,201,92,.13)' : 'rgba(255,242,218,.045)'; ctx.beginPath(); ctx.roundRect(cx+3,cy+2,cw-6,rh-4,8); ctx.fill(); const mx = cx+12+r, my = cy+rh/2; if (got) glowAt(mx,my,r*2,UI.gold,.4); ctx.beginPath(); for (let k=0;k<12;k++){ const a = k*Math.PI/6, q = k%2 ? r*.84 : r; ctx.lineTo(mx+Math.cos(a)*q,my+Math.sin(a)*q); } ctx.closePath(); ctx.fillStyle = got ? UI.gold : '#3a2c4c'; ctx.fill(); if (got){ ctx.strokeStyle = UI.bg; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx-r*.4,my); ctx.lineTo(mx-r*.08,my+r*.34); ctx.lineTo(mx+r*.45,my-r*.34); ctx.stroke(); } const fit = (s,f)=>{ ctx.font = f; const m = cw-r*2-30; if (ctx.measureText(s).width <= m) return s; while (s.length > 4 && ctx.measureText(s+'…').width > m) s = s.slice(0,-1); return s+'…'; }; ctx.textAlign = 'left'; const a = fit(nm,`700 12.5px ${FONT}`); ctx.fillStyle = got ? UI.ink : '#a894b0'; ctx.fillText(a,mx+r+9,my+(two ? -3 : 4.4)); if (two){ const b = fit(ds,`400 10.5px ${FONT}`); ctx.fillStyle = got ? UI.dim : '#83718f'; ctx.fillText(b,mx+r+9,my+12); } }); ctx.restore(); };
+// lời Vua Mực và băng "choáng": đổi về bảng tối
+for (const f of ['L','S']){ const o = f==='L' ? drawBossLine : drawStunBanner, g = () => { const i = INK, p = PAPER; INK = UI.bg; PAPER = UI.ink; try { o(); } finally { INK = i; PAPER = p; } }; if (f==='L') drawBossLine = g; else drawStunBanner = g; }
+
+if (document.fonts) for (const f of [`700 40px ${DISP}`,`400 16px ${HAND}`,`400 14px ${FONT}`,`600 14px ${FONT}`,`700 14px ${FONT}`,`900 34px ${FONT}`]) document.fonts.load(f,'Phòng Kín ạếữ').catch(()=>{});
 
 requestAnimationFrame(loop);
 </script>
