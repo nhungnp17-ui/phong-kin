@@ -12431,6 +12431,34 @@ function taleDev(){ const film = (label,f) => ({label,act:()=>devStory(f(),()=>{
   {label:'Phần lật ở Chương 6',act:()=>{ closeDev(); finaleGo(); }}, {label:'Căn phòng kín (3 phút 10 giây)',act:()=>{ dev.fast = 1; devGo(ROOM_LVL); }}, {label:'Căn phòng kín (nhanh gấp 10)',act:()=>{ dev.fast = 10; devGo(ROOM_LVL); }}, {label:META.know ? 'Quên sự thật (về lượt đầu)' : 'Biết sự thật (dấu vết và quái đổi lời)',act:()=>{ META.know = META.know ? 0 : 1; BOSS_NAME['Ngai Vua Mực'] = META.know ? 'Hạ' : 'Vua Mực'; saveMeta(); closeDev(); }}]; }
 if (player && state==='play') cluePlace();
 
+
+// ===== XEM PHIM: dừng chờ hoặc tự chuyển =====
+// SETS.film: 0 = hết cảnh thì đứng lại chờ bấm (mặc định) · 1 = hết cảnh tự sang cảnh sau. filmHold = đang bấm dừng giữa cảnh
+if (SETS.film===undefined) SETS.film = 0;
+let filmHold = false; const FILM_FREE = new Set(['knock','voice']);   // tiếng gõ và giọng nói luôn tự trôi, dừng lại là mất nhịp
+const filmWaits = P => !SETS.film && P.cine && !(P.o && P.o.lock) && !FILM_FREE.has(P.set);
+const filmDone = P => story.t >= filmLen0(P)-.4;
+const filmLen0 = cineLen; cineLen = P => filmWaits(P) ? Infinity : filmLen0(P)+(P.line.length > 60 ? .9 : 0);
+function filmBtns(){ const w = 134; return {hold:{x:10,y:5,w:34,h:28},auto:{x:50,y:5,w,h:28}}; }
+function filmToggle(){ SETS.film = SETS.film ? 0 : 1; filmHold = false; saveSets(); SFX.play('tick'); }
+function filmPause(){ if (shotLocked()) return rattle(); filmHold = !filmHold; SFX.play('tick'); }
+const filmOn = () => state==='story' && story && story.q[story.i] && story.q[story.i].cine && !devMenu && !HUB.open;
+{ const o = update; update = dt => { if (filmHold && filmOn()) return; o(dt); }; }
+{ const o = advanceStory; advanceStory = () => { if (filmHold){ filmHold = false; SFX.play('tick'); return; } o(); }; }
+{ const o = skipStory; skipStory = () => { filmHold = false; o(); }; }
+{ const o = startStory; startStory = (...a) => { filmHold = false; o(...a); }; }
+addEventListener('keydown',e=>{ if (e.repeat || !filmOn()) return; if (e.code==='KeyX') filmPause(); else if (e.code==='KeyC') filmToggle(); });
+addEventListener('pointerdown',e=>{ if (!filmOn() || shotLocked()) return; const B = filmBtns(), hit = r => e.clientX > r.x-4 && e.clientX < r.x+r.w+4 && e.clientY < r.y+r.h+8; const k = hit(B.hold) ? 'hold' : hit(B.auto) ? 'auto' : null; if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); SFX.init(); k==='hold' ? filmPause() : filmToggle(); },true);
+{ const o = drawCine; drawCine = P => { o(P); if (shotLocked()) return; const B = filmBtns(), W = innerWidth, H = innerHeight, box = (r,on) => { ctx.fillStyle = on ? '#ffd890' : 'rgba(18,10,26,.72)'; ctx.beginPath(); ctx.roundRect(r.x,r.y,r.w,r.h,7); ctx.fill(); }, tx = (s,x,y,z,c,al='center') => { ctx.font = `600 ${z}px ${FONT}`; ctx.textAlign = al; ctx.fillStyle = c; ctx.fillText(s,x,y); };
+  ctx.save(); ctx.globalAlpha = filmHold ? 1 : .8; box(B.hold,filmHold); const x = B.hold.x+17, y = B.hold.y+14; ctx.fillStyle = filmHold ? '#1c1020' : '#f0e4d4'; if (filmHold){ ctx.beginPath(); ctx.moveTo(x-5,y-7); ctx.lineTo(x+7,y); ctx.lineTo(x-5,y+7); ctx.fill(); } else { ctx.fillRect(x-6,y-6,4,12); ctx.fillRect(x+2,y-6,4,12); }
+  box(B.auto,false); tx('Tự chuyển: '+(SETS.film ? 'BẬT' : 'TẮT'),B.auto.x+B.auto.w/2,B.auto.y+18.5,12,SETS.film ? '#ffd890' : '#f0e4d4'); if (!touchUI && W > 760){ ctx.globalAlpha = .4; tx('X: dừng  ·  C: đổi',B.auto.x+B.auto.w+12,B.auto.y+18,11,'#f0e4d4','left'); }
+  if (filmHold){ ctx.globalAlpha = .85; tx('Đang dừng',W/2,B.auto.y+19,13,'#ffd890'); }
+  else if (filmWaits(P) && filmDone(P)){ ctx.globalAlpha = .55+.45*Math.sin(performance.now()/260); ctx.fillStyle = '#ffd890'; const X = W-26, Y = H-22; ctx.beginPath(); ctx.moveTo(X-7,Y-8); ctx.lineTo(X+7,Y); ctx.lineTo(X-7,Y+8); ctx.fill(); tx(touchUI ? 'chạm' : 'Enter',X-14,Y+5,12,'#ffd890','right'); }
+  ctx.restore(); }; }
+PAUSE_ITEMS.splice(PAUSE_ITEMS.indexOf('shake'),0,'film');
+{ const o = pauseLabel; pauseLabel = k => k==='film' ? 'Phim truyện: '+(SETS.film ? 'TỰ CHUYỂN CẢNH' : 'DỪNG CHỜ BẤM') : o(k); }
+{ const o = pauseAct; pauseAct = (k,d=0) => k==='film' ? filmToggle() : o(k,d); }
+
 requestAnimationFrame(loop);
 </script>
 </body>
