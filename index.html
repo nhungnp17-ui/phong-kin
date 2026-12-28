@@ -3406,7 +3406,7 @@ function bossDie(){
   const b = boss; bossSay('Viết… ta… thành điều gì… tử tế…', 5); b.dead = true; b.dieT = 0; b.hz = []; b.flood = 0; b.vort = null; blobs = []; SFX.play('roar'); SFX.play('exit'); shakeT = .7;
   for (let i=0;i<60;i++) parts.push({x:b.x+b.w/2,y:b.y+b.h/2,vx:(Math.random()-.5)*700,vy:-Math.random()*600,a:Math.random()*6,va:(Math.random()-.5)*10,l:4+Math.random()*8,life:1.3});
   co2(b.x+b.w/2, b.y+b.h/2); co2(b.x+b.w/2, b.y+b.h/2);
-  popups.push({x:b.x+b.w/2, y:b.y-20, text:'Tiếng gõ đã ngừng', life:4, big:true});
+  popups.push({x:b.x+b.w/2, y:b.y-20, text:'Im lặng', life:4, big:true});
 }
 // ---- Cutscene Vua Mực xuất hiện (lần đầu đủ ~6s, các lần sau ~2.6s, bấm bất kỳ để bỏ qua) ----
 let bossCS = null, introSeen = false;
@@ -11941,10 +11941,10 @@ const letter_ = n => cs_('letter',[0,-30,1.05,0],[0,-10,1.2,0],7.5,'',{n,tr:'fad
     cs_('nib:0',[-160,20,.9,0],[60,20,1.05,0],6.5,'Ông viết rất nhiều. Viết sai thì gạch. Gạch kỹ tới mức không ai đọc lại được nữa.',{mode:'cross'}),
     cs_('floor:0',[0,-160,1.25,0],[0,420,1.15,0],7,'Mực gạch xoá thấm qua kẽ sàn, chảy xuống một cái hố. Ông bảo dưới đó không có gì.'),
     cs_('watch',[-150,0,1,0],[160,20,1.35,0],7,'Đồng hồ trong nhà đều chết lúc 3 giờ 10. Ông bảo tại trời ẩm.',{tr:'fade'}),
-    cs_('pit',[0,60,1.5,0],[0,0,1,0],7.5,'Dưới hố, giữa những sợi bấc cháy đen, có một sợi cử động. Tay sợi nào cũng mòn ở khớp ngón.',{tr:'fade'}),
+    cs_('pit',[0,60,1.5,0],[0,0,1,0],7.5,'Dưới hố, giữa những sợi bấc cháy đen, có một sợi cử động. Tay sợi nào cũng mòn.',{tr:'fade'}),
     cs_('wing:0',[0,0,1.1,0],[0,0,1.25,0],6.5,'“Số {n},” con quạ giấy nói. “Cậu nhớ được bao nhiêu?”  “Tất cả.”'),
     cs_('wing:0',[0,0,1.25,0],[0,0,1.4,0],6,'“Tốt. Có năm kẻ phải trả giá. Tớ có danh sách.”'),
-    cs_('door:0',[0,60,1,0],[0,20,1.25,0],6.5,'Phía trên là một cánh cửa. Mặt dưới của nó đầy vết gõ.')]},
+    cs_('door:0',[0,60,1,0],[0,20,1.25,0],6.5,'Phía trên là một cánh cửa sập. Bấc gõ. Không ai mở. Nó tự trèo ra.')]},
     chap_('Chương 1 · Mở cửa',Q.intro.length ? (Q.intro.find(p=>p.scene==='chapter')||{}).icon||icon(0) : icon(0),'Câu chuyện về một sợi bấc đi đòi nợ.'));
   const sub = {0:'Những căn phòng ông dạy tớ cách đi. Chưa phòng nào ông dạy cách dừng.',1:'Nơi ông cất những thứ không nỡ vứt, và cũng không dám nhìn.',2:'Nơi mọi cái kim đều đứng ở cùng một chỗ.',3:'Nơi ông thử xem một thứ cần bao lâu để tan hết.',5:'Nơi cửa sổ nào cũng quay về một phía.',6:'Nơi có người đứng sau rèm.',7:'Nơi có thứ gì đó đẩy cậu đi tới.',8:'Nơi tiếng ồn phát ra.',
     10:'Nơi người ta xoay gương đi chỗ khác.',11:'Nơi ngọn đèn lớn nhất thị trấn đã tắt mười năm.',13:'Nơi mọi tấm gương đều không soi được ông.',14:'Nơi áp suất tăng dần, và nắp phải khoá chặt.',15:'Nơi gốm chịu nhiệt chất cao tới trần.',16:'Nơi máy đập suốt ngày để khỏi nghe tiếng khác.',17:'Nơi đo xem người ta chịu lạnh được bao lâu.',18:'Nơi luôn ấm 37 độ.',
@@ -11971,7 +11971,7 @@ const letter_ = n => cs_('letter',[0,-30,1.05,0],[0,-10,1.2,0],7.5,'',{n,tr:'fad
     cs_('stairs:0',[-300,40,1.4,0],[400,390,1.4,0],7.5,'Bậc thang mực dẫn xuống. Bấc đếm được mười hai bậc. Vậy mà chân nó vẫn bước hụt bậc thứ mười ba.',{hero:'walk',ease:'lin',tr:'fade'}),
     cs_('stairs:1',[20,70,2.6,0],[80,70,2.8,0],6,'“Bố muốn con—” Phần còn lại đã bị gạch tới rách cả giấy.',{hk:.12})]);
   set(9,[
-    cs_('dissolve:0',[0,40,.9,0],[0,20,1.1,0],7,'Vua Mực tan ra. Nó không gào. Nó chỉ thôi gõ.',{tr:'fade'}),
+    cs_('dissolve:0',[0,40,.9,0],[0,20,1.1,0],7,'Vua Mực tan ra. Nó không gào. Dưới hố im bặt.',{tr:'fade'}),
     cs_('dissolve:1',[0,30,1.2,0],[0,10,1.5,0],7.5,'Bấc nuốt trái tim nó để mạnh hơn. Trong ngực có thứ gì đập: ba nhịp, nghỉ, ba nhịp.',{sfx:'heart'}),
     cs_('page:0',[0,0,1,0],[0,10,1.25,0],6.5,'Chỗ nó nằm còn lại một tờ giấy. Dòng nào cũng bị gạch, trừ một dòng vừa hiện ra.'),
     letter_(1),
@@ -12022,7 +12022,7 @@ const letter_ = n => cs_('letter',[0,-30,1.05,0],[0,-10,1.2,0],7.5,'',{n,tr:'fad
     cc_('“Bao nhiêu người nghe thấy à? Tất cả,” nó tự trả lời. “Kể cả ngươi. Ngươi đã nghe từ màn hình đầu tiên.”',7),
     letter_(4), cc_('Hết Chương 4',4),
     cs_('graph:0',[-160,0,1,0],[100,0,1.2,0],7,'Sau thư viện là một toà tháp vẽ bằng đồ thị. Trên đỉnh có thứ gì đang vẽ không ngừng.')],'Chương 5 · Kẻ bán hàng rong','Phần 1 · Thềm Phương Trình: x luôn là số nhà của một người nào đó.');
-  C[30] = [{shots:[cs_('graph:1',[-60,20,1.1,0],[40,-20,1.35,0],7.5,'Máy Vẽ có một việc: vẽ lại đêm ấy sao cho không ai có lỗi. Nó đã vẽ hàng nghìn bản. Bản nào Hạ cũng tự chọn không quay về.',{tr:'fade'})]},keep(30)];
+  C[30] = [{shots:[cs_('graph:1',[-60,20,1.1,0],[40,-20,1.35,0],7.5,'Máy Vẽ có một việc: vẽ lại đêm ấy sao cho không ai có lỗi. Nó đã vẽ hơn ba nghìn bản. Bản nào cũng đẹp.',{tr:'fade'})]},keep(30)];
   set(31,[
     letter_(5), cc_('Hết Chương 5',4),
     cs_('shoes',[-140,-40,1,0],[60,40,1.2,0],7,'Dưới chân tháp là nhà kính của Hạ. Ông khoá nó từ đêm ấy, và đóng đinh ba ô cửa mái.',{far:true,tr:'fade'}),
@@ -12067,21 +12067,21 @@ const LAST_FILM = ()=>[{shots:[cc_('PHÒNG KÍN',4), cs_('knock',[0,0,1,0],[0,0,
 // ---- lời quạ (t), nhật ký (p), hạc giấy (s), kỷ vật (m) theo từng màn ----
 const TXT = {
  'Tầng trệt':{t:['Cạc! Tớ là Quạ Giấy. Đi theo tớ, đừng dừng lại trước mấy cánh cửa.','Gai phía trước. Nhảy rồi lướt (Q) qua nhé.','Khe này hẹp. Bám tường mà leo lên.','Hạt sáng! Chạm vào là bay thêm được một nhịp. Có người dán chúng ở đây vì sợ tối.'],
-  p:['Hôm nay ta làm cho ngôi nhà biết tự khoá. Từ đêm ấy, ta không chịu nổi tiếng gõ cửa.','Ta dạy Bấc lướt. Nó học nhanh hơn mấy sợi trước. Nó chưa hỏi gì về cánh cửa.','Mấy hạt sáng này không phải của ta. Có người dán dọc lối đi, đúng lối từ giường ra cửa. Ta không nỡ gỡ.'], s:['Hạc giấy đầu tiên. Nếp gấp nhỏ, tay trẻ con. Mặt trong ghi: “Nhìn lên cao một chút.”']},
+  p:['Hôm nay ta làm cho ngôi nhà biết tự khoá. Người già ngủ một mình, khoá kỹ vẫn hơn.','Ta dạy Bấc lướt. Nó học nhanh hơn mấy sợi trước. Và ít hỏi hơn.','Mấy hạt sáng này không phải của ta. Có người dán dọc lối đi, chắc từ hồi nhà còn đông người. Ta không nỡ gỡ.'], s:['Hạc giấy đầu tiên. Nếp gấp nhỏ, tay trẻ con. Mặt trong ghi: “Nhìn lên cao một chút.”']},
  'Tầng hầm':{t:['Dưới này lạnh lắm. Ông hay xuống đây ngồi, những hôm trời rét.','Tấm nén cần sức nặng. Cậu nhẹ quá, đẩy thùng vào đi.','Cái cần này biến tường thành cầu. Gạt thử xem.','Chìa khoá ở trên cao kia. Ông treo tận đó để khỏi phải nhìn.'],
-  p:['Tầng hầm giữ chiếc chìa khoá cuối cùng. Ta treo thật cao. Để khi muốn mở thì cũng phải mất công.','Trên vách có vết tay. Từ dưới lên. Ta đã sơn lại hai lần.','Nếu ai đọc được trang này: đừng sợ bóng tối. Ta chỉ bảo nó đứng ngoài một lúc thôi.'], s:['Hạc giấy kẹt sau ống nước. Nét chữ run: “Bố xin lỗi vì đã khoá cửa.” Không đề gửi ai.']},
+  p:['Tầng hầm giữ chiếc chìa khoá cuối cùng. Ta treo thật cao. Để khi muốn mở thì cũng phải mất công.','Trên vách có vết tay. Từ dưới lên. Ta đã sơn lại hai lần.','Nếu ai đọc được trang này: đừng sợ bóng tối. Tối một lúc rồi cũng quen.'], s:['Hạc giấy kẹt sau ống nước. Nét chữ run: “Bố xin lỗi.” Không đề gửi ai.']},
  'Xưởng Đồng Hồ':{t:['Xưởng Đồng Hồ! Kim nào cũng đứng ở 3 giờ 10. Kệ chúng, đi thôi.','Băng chuyền chạy xuôi: vận tốc cộng dồn! Chạy trên nó rồi nhảy qua gai.','Ba con lắc, ba nhịp khác nhau. Dây ngắn thì lắc nhanh hơn.','Băng chuyền này chạy ngược! Đứng yên là bị kéo lùi về hố gai đấy.','Thùng đặc thì chìm, thùng gỗ xốp thì nổi. Đẩy thùng xốp sát vách kính rồi đứng lên mà nhảy.'],
   p:['Trời ẩm làm hỏng hết đồng hồ. Ta nói với mọi người như vậy. Vặn bốn mươi cái mất cả một buổi sáng.','Gỗ xốp nổi, sắt thì chìm. Nước không biết nói dối. Người thì phải tập.'], s:['Hạc giấy kẹp trong bánh răng: “Bố ơi, mười phút là dài hay ngắn?”']},
  'Phòng thí nghiệm':{t:['Phòng thí nghiệm! Đừng chạm vào thứ gì đang sủi bọt.','Rơi càng cao, lò xo bật càng cao. Năng lượng không tự mất đâu.','Cậu nặng 1 kg, thùng 2 kg. Bên nào sẽ đi xuống?','Axit! Phải trung hoà nó bằng bazơ.','Hơi nước đẩy mình lên! Cạc cạc!'],
-  p:['E = mgh. Thứ gì rơi xuống cũng mang theo sức để leo lại. Ta mong điều đó sai.','Bể axit này không phải để thí nghiệm. Ta nối ống cho nó chảy xuống hố. Mỗi đêm một ít.','Thí nghiệm cuối: gọi một người về bằng mực. Lần đầu đã thành công. Đó là vấn đề.'], s:['Hạc giấy bằng giấy quỳ. Một nửa đỏ, một nửa xanh: “Hai bố con mình ghét nhau thì ai trung hoà?”']},
+  p:['E = mgh. Thứ gì rơi xuống cũng mang theo sức để leo lại. Ta mong điều đó sai.','Bể axit này không phải để thí nghiệm. Ta nối ống cho nó chảy xuống hố. Mỗi đêm một ít.','Thí nghiệm cuối cùng, ta chỉ ghi một dòng: lần đầu đã thành công. Đó là vấn đề.'], s:['Hạc giấy bằng giấy quỳ. Một nửa đỏ, một nửa xanh: “Hai bố con mình ghét nhau thì ai trung hoà?”']},
  'Khe Nứt':{t:['Cạc! Nhà đang vỡ ra từng mảng. Mình phải đi xuống thôi.','Ông dặn: túi có hai ngăn. Giữ F để ngắm, thả ra để ném.','Nhầy axit! Lọ trên tay là NaOH, bazơ. Ném đi!','Con sên trắng là kiềm. Bazơ vô dụng: bấm X đổi sang HCl!','Bể axit! Đổi lại NaOH. Hai lọ, hai việc.','Tối quá… Thắp đèn lên (E). Bóng mực sợ bị nhìn thấy.'],
   p:['Nhà nứt từ bậc cửa vào. Ta đã trát xi măng. Nó lại nứt đúng chỗ ấy.','Ta chia túi hoá chất làm hai ngăn. Đổ một thứ mãi thì chính nó lại nhờn đi.'], s:['Hạc giấy kẹp trong khung tranh rơi. Khung tranh trống. Có người đã lấy ảnh ra.']},
  'Thế giới Sa Ngã':{t:['Cạc! Chỗ này toàn mực đen. Giữ F để ngắm, thả ra để ném lọ.','Nhầy axit! Đổi sang bazơ (X) rồi ném. Trung hoà nó!','Bể axit rộng quá. Ném bazơ vào bể thử xem?','Giáp đá vôi. Bazơ vô dụng, nhưng axit ăn mòn được CaCO₃.','Tường đá vôi! Axit sẽ hoà tan nó. Đá vôi với phấn cũng là một thứ.','Bóng mực sợ bị nhìn thấy. Thắp đèn dầu (E) lên!','Cái con trắng trắng kia là sên kiềm. Nó sợ axit đấy!','Tháp phun axit! Nhìn đường cong rồi né.','Sứa hydro! Đừng đứng gần khi nó gặp lửa.','Cổng sắp đóng. Diệt hết từng đợt mới ra được!','Cửa kia dẫn xuống chỗ Vua Mực. Nghe chưa? Ba tiếng một. Kệ nó.'],
-  p:['Mực Đen không xấu. Nó chỉ cứ nhắc mãi một chuyện.','Thứ gì cũng có cái làm nó im. Axit thì bazơ. Đá vôi thì axit. Người thì nỗi sợ.','Nếu con đọc được trang này, ta tin con sẽ làm được việc ta không nỡ làm.'], s:['Hạc giấy cháy sém mép: “Đèn nhỏ cũng được, bố để cho con một cái nhé.”','Hạc giấy ướt mực, nếp gấp vẫn thẳng. Có ai dưới này đã giữ nó rất cẩn thận.','Hạc giấy cuối. Chữ ký: “Tịch, gửi Bấc. Con đừng hỏi nó là ai.”']},
+  p:['Mực Đen không xấu. Nó chỉ cứ nhắc mãi một chuyện.','Thứ gì cũng có cái làm nó im. Axit thì bazơ. Đá vôi thì axit. Người thì nỗi sợ.','Nếu con đọc được trang này, ta tin con sẽ làm được việc ta không nỡ làm.'], s:['Hạc giấy cháy sém mép: “Đèn nhỏ cũng được, bố để cho con một cái nhé.”','Hạc giấy ướt mực, nếp gấp vẫn thẳng. Có ai dưới này đã giữ nó rất cẩn thận.','Hạc giấy cuối. Chữ ký: “Tịch, gửi Bấc. Con đừng nói chuyện với nó.”']},
  'Vực Mực':{t:['Càng xuống sâu càng nghe rõ. Cạc… tớ nói to lên cho cậu khỏi nghe nhé.','Hồ axit! Trung hoà bằng NaOH rồi bơi qua.','Tháp kia đầy bóng mực. Chúng đứng nép hai bên rèm. Tầng trên có đèn dầu đấy.','Sứa hydro lơ lửng sát tường đá vôi… Cậu đang nghĩ gì thế?','Rùa sắt bên dưới! Nhảy xuống từ đây: E = mgh!'],
-  p:['Đêm ta viết lại lá thư ấy lần thứ một trăm, có tiếng gõ dưới sàn. Ta đổ cả lọ mực xuống.','Dưới này, mọi thứ trong phố đều có mặt. Chúng nó nhớ, dù người trên kia đã quên.','Nếu gặp Vua Mực, con đừng bắt chuyện. Nó sẽ xin con mở cửa.'], s:['Hạc giấy nổi trên hồ axit mà không tan. Nó được gấp bằng giấy tẩm sáp, bởi người biết trước là sẽ có axit.','Hạc giấy dưới đáy vực. Bên trong vẽ một cánh cửa và một người ngồi trước cửa.']},
+  p:['Đêm ta viết lại lá thư ấy lần thứ một trăm, dưới sàn lại ồn. Ta đổ cả lọ mực xuống.','Dưới này, mọi thứ trong phố đều có mặt. Chúng nó nhớ, dù người trên kia đã quên.','Nếu gặp Vua Mực, con đừng bắt chuyện. Mực thì nói gì cũng được, có phải người đâu.'], s:['Hạc giấy nổi trên hồ axit mà không tan. Nó được gấp bằng giấy tẩm sáp, bởi người biết trước là sẽ có axit.','Hạc giấy dưới đáy vực. Bên trong vẽ một ngôi nhà có cửa sổ sáng đèn.']},
  'Hồ Nổi':{t:['Hồ axit rộng quá… mà bờ bên kia toàn kính trơn.','Thùng gỗ xốp! Nhưng thả vào axit là bị ăn mòn đấy. Trung hoà trước đã!','Con lắc trên cầu! Đếm nhịp rồi hẵng qua.','Sứa hydro trên đảo, sát tường đá vôi… Đèn dầu ở ngay đó.','Rùa sắt bên dưới! Nhảy từ gờ này: E = mgh!'],
-  p:['Mười năm axit ta đổ xuống đọng cả ở đây. Nhiều hơn ta tưởng.','Có thứ gì dưới nước đẩy bè đi. Chúng muốn có người tới chỗ nó.'], s:['Hạc giấy trôi dạt vào đảo. Nó vẫn khô: “Con không giận nữa. Bố mở cửa đi.”']},
+  p:['Mười năm axit ta đổ xuống đọng cả ở đây. Nhiều hơn ta tưởng.','Có thứ gì dưới nước đẩy bè đi. Chúng muốn có người tới chỗ nó.'], s:['Hạc giấy trôi dạt vào đảo. Nó vẫn khô: “Con không giận nữa đâu.”']},
  'Ngai Vua Mực':{t:['Cạc… Nó đấy. Đừng nghe nó nói gì hết.','Con lắc! Dây dài thì lắc chậm, dây ngắn lắc nhanh. Đếm nhịp đi!','Sau cánh cổng là nó. Làm nhanh nhé. Đừng đứng nhìn.']},
  'Mái Nhà':{t:['Cạc! Lần đầu cậu ra ngoài! Đừng nhìn xuống bậc cửa nhé.','Gió xuôi phía trước! Nhảy vào gió, nó sẽ đẩy cậu bay xa hơn.','Gió ngược… Lọ ném cũng bị gió thổi lệch, nhìn đường ngắm mà chỉnh.','Gió giật từng cơn. Cờ bay là có gió, cờ rũ là lặng.','Lỗ thông gió! Luồng khí nóng bốc lên sẽ nâng cậu lên mái cao.'],
   p:['Từ mái nhà nhìn xuống thấy rõ bậc cửa. Nhà nào trong phố cũng nhìn thấy nó.','Đêm ấy gió thổi thẳng vào cửa. Ta nhớ, vì khe cửa rít lên. Ta đã lấy khăn nhét lại.','Nếu Mực Đen thoát ra ngoài, nó sẽ theo gió. Chuyện trong nhà mà ra tới phố thì không gom lại được.'], s:['Hạc giấy mắc trên ăng-ten: “Từ ga về nhà mất bốn mươi phút. Con đi nhanh thì ba mươi.”']},
@@ -12127,9 +12127,9 @@ const TXT = {
  'Mê Cung Tế Bào':{t:['Cạc! Bên dưới là những tế bào khổng lồ. Van này đổi nước quanh chúng.','Đường hầm bị tế bào phồng chặn rồi. Cho nó vào nước muối là teo lại!'],
   p:['Nước muối giữ được tế bào khỏi hỏng. Vài ngày. Ta cần lâu hơn thế.','Hạ hỏi ta: nếu nước cứ đi tìm chỗ mặn, thì nỗi buồn có đi tìm chỗ buồn không? Ta bảo nó hỏi vớ vẩn.'], s:['Hạc giấy trong nhân tế bào: “Có những bức tường chỉ cần mềm đi một chút.”']},
  'Chuỗi Xoắn Kép':{t:['Cạc! Một chuỗi xoắn kép khổng lồ. Cửa chỉ mở khi bắt cặp đúng!','Chạm vào quả cầu đúng đáp án nhé.'],
-  p:['Ta chép lại nó từ một sợi tóc trên lược. Từng chữ một. Mất ba năm. Chép xong thì viết bằng mực.','Hạ có đôi mắt của mẹ và cái tật gãi tai của ta. Số 0 cũng gãi tai. Ta không chịu được.'], s:['Hạc giấy gấp từ sổ khám bệnh: “Con giống bố ở chỗ bướng. Nên con về trước.” Hạ']},
+  p:['Ta chép lại nó từ một sợi tóc trên lược. Từng chữ một. Mất ba năm. Chép xong thì viết bằng mực.','Hạ có đôi mắt của mẹ và cái tật gãi tai của ta. Mấy sợi sau này ta sửa cho hết tật ấy.'], s:['Hạc giấy gấp từ sổ khám bệnh: “Con giống bố ở chỗ bướng. Nên con về trước.” Hạ']},
  'Dòng Máu':{t:['Mình đang ở trong mạch máu. Xuôi dòng thì nhanh lắm!','Ngược dòng rồi: leo lên các bậc phía trên, dòng chảy không với tới.','Buồng tim! Nghe quen không? Ba nhịp, nghỉ, ba nhịp.'],
-  p:['Trời rét thì máu rút về tim, bỏ tay chân lại. Cơ thể cũng biết chọn cứu ai trước.','Quả tim này không phải tim Bấc. Nó đập ba nhịp một. Ta biết nó của ai, và ta vẫn để con nuốt.'], s:['Hạc giấy trôi theo dòng máu: “Bố đừng ngồi một chỗ lâu quá.”']},
+  p:['Trời rét thì máu rút về tim, bỏ tay chân lại. Cơ thể cũng biết chọn cứu ai trước.','Bấc bằng bông thì lấy đâu ra tim. Vậy mà từ hôm ở dưới hố lên, trong ngực nó có thứ đập ba nhịp một.'], s:['Hạc giấy trôi theo dòng máu: “Bố đừng ngồi một chỗ lâu quá.”']},
  'Ngai Nấm Mực':{t:['Cạc… Nấm Mực Mẹ. Nó sợ nắng! Mở cả 3 cửa mái cùng lúc!'], p:['Ta đóng đinh ba ô cửa mái để không ai nhìn vào. Nấm mọc được là nhờ thế. Nó gọi ta mỗi tối. Ta vặn nhạc.','Đất tốt thì cái gì cũng mọc.']},
  'Hiên Đêm':{m:['Một chiếc ô trẻ con, cán khắc chữ “H”. Nó dựng ở phía trong cửa. Từ ngoài thì không với tới được.','“Bố ơi, ở đây đèn nhiều lắm. Con vẫn ổn. Bố nhớ ăn tối nhé. Hạ.” Con tem chưa đóng dấu. Chữ “g” có cái đuôi dài, giống hệt chữ của Giáo sư.','Nét chữ của Giáo sư: “Đêm nào ta cũng để đèn hiên sáng. Người ta đi qua sẽ nghĩ nhà này đang đợi ai đó.”']},
  'Quán Cà Phê Góc Phố':{m:['Cốc này của Hạ. Chủ quán vẫn giữ trên kệ. Hỏi thì ông bảo: “Ông ấy dặn tôi đừng cất. Để người ta thấy là còn chờ.”','“CN – 1 đen, 1 cacao.” Mười mấy năm liền. Rồi tới một trang: “CN – 1 đen.” Ngày trên trang ấy là hôm sau cái đêm rét nhất.','Ai đó khắc rất nhỏ: “Bố đừng im lặng với con nữa.” Bên dưới, nét khắc khác: “Ngồi thẳng lên.”']},
@@ -12137,7 +12137,7 @@ const TXT = {
  'Góc Đọc Sách':{m:['Truyện “Ngọn bấc nhỏ”, đánh dấu ở câu: “Bấc cháy để người khác thấy đường về.” Trang cuối đã bị xé.','“Luật của nhà mình (bố đặt): 1. Làm sai thì ra ngoài đứng. 2. Gõ ba tiếng, đợi, rồi gõ lại. 3. Bố mở khi bố thấy đủ.”','“Gửi Hạ. Bố làm một sợi bấc biết đi. Nó giống con lắm. Giống quá. Nên bố phải làm lại.”']},
  'Ký Ức · Mười Hai Bậc':{sc:['Lên giường thôi, Hạ. Khuya rồi.','Một, hai, ba…','…bốn, năm, sáu…','Bố ơi, sao cầu thang nhà mình lại có mười hai bậc? Con đếm ra mười ba mà.','Bậc cửa không tính. Con đếm sai rồi. Xuống đếm lại.','…mười, mười một…','Mười hai. Con đếm đúng rồi. Bố hết giận chưa?','Con đếm tới đâu, bố đợi tới đó.','Nhiều năm sau, tối nào ông cũng đếm mười hai bậc. Rồi dừng lại, cách cánh cửa đúng một bậc.']},
  'Ký Ức · Sân Ga Buổi Sáng':{sc:['Bố không ra tiễn con à?','Ông có ra. Ông đứng sau cột đèn, cách con bé hai mươi bước.','(Nếu bước ra, bố sẽ níu con lại mất.)','Con đi nhé, bố. Con sẽ viết thư về. Bố nhớ ăn tối.','Tàu chạy. Ông giơ tay lên vẫy. Đẹp như một bức tranh.','(Đúng rồi. Hôm ấy trời nắng. Hôm ấy là buổi sáng.)','Trên sân ga không có dấu chân nào. Đồng hồ ga chỉ 3 giờ 10. Góc trời có chữ ký của Máy Vẽ: “bản 3.110”.']},
- 'Ký Ức · Lá Thư Không Gạch':{sc:['Gửi Hạ.','(Ông đưa ngòi bút lên, định gạch. Rồi thôi.)','Con có quay về.','Con gõ ba tiếng. Bố ngồi cách con hai mét.','Bố làm một sợi bấc biết đi. Lần đầu tiên nó mở mắt, nó gãi tai. Bố biết đó là con.','Nó gõ cửa. Bố đã có lần thứ hai. Bố vẫn không mở.','Lần đầu tiên, ông viết hết một lá thư mà không gạch chữ nào. Rồi ông đốt nó.','Bấc. Con chưa đọc gì hết, đúng không?']}
+ 'Ký Ức · Lá Thư Không Gạch':{sc:['Gửi Hạ.','(Ông đưa ngòi bút lên, định gạch. Rồi thôi.)','Con có quay về.','Con gõ ba tiếng. Bố ngồi cách con hai mét.','Bố làm một sợi bấc biết đi. Nó giống con quá.','Bố đã có lần thứ hai. Bố vẫn làm y như lần đầu.','Lần đầu tiên, ông viết hết một lá thư mà không gạch chữ nào. Rồi ông đốt nó.','Bấc. Con chưa đọc gì hết, đúng không?']}
 };
 for (const L of LEVELS){ const X = TXT[L.name]; if (!X) continue; (X.t||[]).forEach((s,i)=>{ if (L.talks && L.talks[i]) L.talks[i][2] = s; }); (X.p||[]).forEach((s,i)=>{ if (L.pages && i < L.pages.length) L.pages[i] = s; }); (X.s||[]).forEach((s,i)=>{ if (L.secrets && i < L.secrets.length) L.secrets[i] = s; }); (X.m||[]).forEach((s,i)=>{ if (L.mem && L.mem[i]) L.mem[i][4] = s; });
   if (X.sc){ const q = (L.scenes||[]).filter(s=>s[2]!=='num'); X.sc.forEach((s,i)=>{ if (q[i]) q[i][3] = s; }); } }
@@ -12156,8 +12156,8 @@ function filmDoor(k,t){ // cánh cửa nhìn từ trong phòng tối, chỉ có 
   const j = k*3+DOORSHAKE.t*4*Math.sin(t*70); ctx.save(); ctx.translate(Math.sin(t*90)*j*.5,0); fR('#0b0710',-150,-250,300,470); fR('#1a1120',-138,-240,276,460); for (const y of [-220,-10]){ fR('#0d0812',-104,y,208,180); fR('#22162a',-98,y+6,196,168); fR('#160e1c',-90,y+14,180,152); }
   fE('#6a4a26',112,8,9); fE('#c89040',110,5,4); fR('#6a4a26',109,14,5,16); ctx.restore(); for (let i=0;i<3;i++){ const q = 1-k; if (k > 0){ ctx.globalAlpha = k*(.5-i*.14); ctx.strokeStyle = '#ffdca0'; ctx.lineWidth = 3-i*.7; ctx.beginPath(); ctx.arc(0,-60,30+q*150+i*34,0,7); ctx.stroke(); } } ctx.globalAlpha = 1;
   const g = ctx.createLinearGradient(0,218,0,330); g.addColorStop(0,`rgba(190,215,255,${.55+k*.3})`); g.addColorStop(1,'rgba(150,180,255,0)'); fQ(g,-140,220,140,220,260,340,-260,340); fR('#dfeaff',-138,217,276,4);
-  // bóng hai bàn chân chắn vệt sáng
-  fQ('#050308',-34,216,-12,216,-20,336,-70,336); fQ('#050308',10,216,32,216,66,336,16,336); }
+  // bóng hai bàn chân chắn vệt sáng: chỉ thấy sau khi đã biết sự thật
+  if (META.know) fQ('#050308',-34,216,-12,216,-20,336,-70,336); if (META.know) fQ('#050308',10,216,32,216,66,336,16,336); }
 CINE.knock = (o,k,t)=>{ bgc(INK); DOORSHAKE.t = Math.max(0,DOORSHAKE.t-.03); if (o.name){ const a = cl01(t/1.2); ctx.globalAlpha = a; ctx.save(); ctx.shadowColor = '#ffb45c'; ctx.shadowBlur = 24; fT('PHÒNG KÍN',0,20,104,'#ffe9c4','center',DISP); ctx.restore(); if (META.know) fT('Con ơi, đợi chút nhé.',0,84,26,'#c8b8d8'); ctx.globalAlpha = 1; return; }
   const p = knockCue(o,t,o.near ? [1.2,3.4] : [1.1,3.5,5.9],o.near), gone = o.near ? 0 : cl01((t-7.3)/.7); ctx.globalAlpha = 1-gone; filmDoor(p,t); ctx.globalAlpha = 1; };
 CINE.voice = (o,k,t)=>{ bgc(INK); fR('#030205',-900,-600,1800,1200); for (let i=0;i<3;i++){ const q = (t-i*.3); if (q > 0 && q < 1.4){ ctx.globalAlpha = (1-q/1.4)*.35; ctx.strokeStyle = '#c8d8ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0,0,20+q*240,0,7); ctx.stroke(); } } ctx.globalAlpha = 1; };
@@ -12342,7 +12342,7 @@ let R3 = null, ROOM = null;
 const pedMet = () => pedSwaps()+pedGifts() > 0, r3Can = () => pedGifts()===7 && memDone.size >= KYUC_TOTAL;
 const R3_FILM = () => [{shots:[
   cs_('graph:2',0,0,7,'Máy Vẽ gục xuống. Nét cuối cùng của nó là một đường nằm ngang.'),
-  cs_('ledger',[0,-10,1.05,0],[0,10,1.3,0],7.5,'Giấy trong bụng nó tràn ra. Bản vẽ từng sợi bấc, từ Số 0 tới Số 308.',{rows:[['0','Biết gãi tai. Biết gõ cửa.'],[String(214+META.cyc),'Biết nghe lời. Dùng được.'],['308','Biết đợi.']]}),
+  cs_('ledger',[0,-10,1.05,0],[0,10,1.3,0],7.5,'Giấy trong bụng nó tràn ra. Bản vẽ từng sợi bấc, từ Số 0 tới Số 308.',{rows:[['0','(trang này bị xé)'],[String(214+META.cyc),'Biết nghe lời. Dùng được.'],['308','Biết đợi.']]}),
   cs_('voice',[0,0,1,0],[0,0,1,0],4,'',{sfx:'knock',tr:'fade'}),
   cs_('mask',[0,-20,1,0],[20,-60,1.35,0],8,`“Tớ là Số 308. Tớ là cậu, sau ${94-META.cyc} lần nữa.”`,{tr:'fade'}),
   cs_('mask',[30,-90,1.7,0],[30,-100,1.9,0],7.5,'“Tớ đốt đủ năm tên. Thị trấn giờ yên lắm. Không còn ai ngoài tớ biết con bé từng tồn tại.”',{un:true}),
@@ -12458,6 +12458,72 @@ addEventListener('pointerdown',e=>{ if (!filmOn() || shotLocked()) return; const
 PAUSE_ITEMS.splice(PAUSE_ITEMS.indexOf('shake'),0,'film');
 { const o = pauseLabel; pauseLabel = k => k==='film' ? 'Phim truyện: '+(SETS.film ? 'TỰ CHUYỂN CẢNH' : 'DỪNG CHỜ BẤM') : o(k); }
 { const o = pauseAct; pauseAct = (k,d=0) => k==='film' ? filmToggle() : o(k,d); }
+
+
+// ===== ĐƯỜNG VỀ: màn tập đầu game (WALK.m = 1) và chơi lại ở Chương 6 (WALK.m = 2) =====
+// Lần đầu cửa mở ngay: đó là một bản vẽ của Máy Vẽ. Đừng nhắc tên ai, đừng có tiếng gõ ở lượt 1, nếu không là lộ.
+{ const W = 100, H = 14, G0 = 11, M = Array.from({length:H},()=>Array(W).fill('.')), put = (x,y,c)=>{ M[y][x] = c; }, col = (x0,x1,top)=>{ for (let x=x0;x<=x1;x++) for (let y=0;y<H;y++) M[y][x] = y >= top ? '#' : '.'; };
+  col(0,W-1,G0); col(0,1,0); col(W-2,W-1,0); col(17,20,10); col(29,31,13); col(40,41,9); col(55,56,6); col(57,58,8); col(82,83,10); col(84,97,9); put(5,10,'P');
+  LEVELS.push({name:'Đường Về', side:true, arena:true, secret:true, hints:[], pages:[], talks:[], secrets:[], decor:[], whisper:[], quotes:[], map:M.map(r=>r.join(''))}); }
+SCN['Đường Về'] = [['#0b1434','#26396e','#8296cc'],'city','snow'];
+const WALK_LVL = idxOf('Đường Về'), WALK_DOOR = 92*T, WALK_F = 9*T; let WALK = null, walkMode = 1, walkNext = null;
+const WALK_H = [[9,4],[22,5],[34,4],[45,5],[63,5],[71,4]];   // các nhà trên đường: cột, số cửa sổ
+function walkGo(m,next){ story = null; walkMode = m; walkNext = next; lvl = WALK_LVL; load(lvl); state = 'play'; PLACE = null; }
+{ const o = load; load = i => { o(i); WALK = i===WALK_LVL ? {m:walkMode,t:0,open:0,n:0,cd:0,p:0,end:0,foot:[],off:{},did:{},moved:0} : null; }; }
+function walkEnd(){ const f = walkNext||(()=>devGo(0)); META.walked = 1; metaDirty = true; for (const k of ['move','jump','wall']) tipsSeen.add(k); saveTips(); SFX.loop('gale',0); walkNext = null; for (const k in inp) inp[k] = false; f(); }
+{ const o = begin; begin = () => { o(); if (META.know || dev.nolock || !story) return; const q = story.q, d = story.done; walkGo(1,()=>{ lvl = 0; startStory(q,d); }); }; }
+finaleGo = () => { META.know = 1; BOSS_NAME['Ngai Vua Mực'] = 'Hạ'; saveMeta(); const S = STORY.finale[0].shots, k = S.findIndex(q=>q.set==='step'), room = ()=>{ lvl = ROOM_LVL; load(lvl); state = 'play'; };
+  startStory([{shots:[...S.slice(0,k),cineCard('Máy Vẽ đã vẽ lại đêm ấy hơn ba nghìn lần. Bản đầu tiên cậu từng thấy là bản 3.109.',7),cineCard('Còn đây là đêm không ai vẽ.',5)]}],()=>walkGo(2,()=>startStory([{shots:S.slice(k)}],room))); };
+function walkUpdate(dt){ const R = WALK, p = player, px = p.x+11, fy = p.y+p.h; R.t += dt; R.cd -= dt; R.p = Math.max(0,R.p-dt*2.6); mana = MANA_MAX; SFX.loop('gale',R.m===2 ? .8 : R.open ? 0 : .35);
+  R.moved += Math.abs(p.vx)*dt; if (p.ground && Math.abs(p.vx) > 20 && (!R.foot.length || Math.abs(R.foot[R.foot.length-1].x-px) > 17)) R.foot.push({x:px,y:fy,t:0,s:R.foot.length%2}); for (const f of R.foot) f.t += dt; if (R.m===1) R.foot = R.foot.filter(f=>f.t < 3.2);
+  WALK_H.forEach(([c],i)=>{ if (px > (c+2)*T && !R.off[i]) R.off[i] = .001; if (R.off[i]) R.off[i] = Math.min(1,R.off[i]+dt*(R.m===1 ? 1.5 : .5)); });
+  if (R.open){ R.open += dt; for (const k in inp) inp[k] = false; p.vx = 0; p.x += clamp(WALK_DOOR-11-p.x,-1,1)*60*dt; if (R.open > 4.2) walkEnd(); return; }
+  if (R.end){ R.end += dt; for (const k in inp) inp[k] = false; p.vx = 0; if (R.end > 7) walkEnd(); return; }
+  const at = Math.abs(px-WALK_DOOR) < 40 && p.ground; if (R.m===1){ if (at && inp.act){ R.open = .001; SFX.play('door'); } }
+  else if (at && inp.act && R.cd <= 0){ if (!R.held || true){ R.n++; R.p = 1; const q = R.n/41; R.cd = .42+q*q*.75; SFX.play(q < .4 ? 'knock' : q < .75 ? 'knock2' : 'knock3'); if (R.n >= 41) R.end = .001; } } }
+function walker(p){ const R = WALK, run = Math.abs(p.vx) > 20 && p.ground, t = clock*(run ? 11 : 2), x = p.x+11, y = p.y+p.h, d = p.face < 0 ? -1 : 1, two = R.m===2, cold = two ? Math.min(1,R.n/41) : 0, K = '#0a0c1a', C = two ? '#3a4a78' : '#2c3a66', sh = cold*Math.sin(clock*38)*.7;
+  if (!two || R.n < 1) glowAt(x+d*12,y-8,80,'#ffb45c',.5); else if (cold < .7) glowAt(x-d*12,y-5,54,'#ffb45c',.4*(1-cold/.7));
+  ctx.save(); ctx.translate(x+sh,y); ctx.scale(d,1-(R.end ? Math.min(.24,R.end*.12) : 0)); ctx.lineCap = ctx.lineJoin = 'round'; const a = run ? Math.sin(t)*6 : 0;
+  ctx.strokeStyle = K; ctx.lineWidth = 6; line(-3,-10,-3+a,-1); line(3,-10,3-a,-1);
+  // khăn đỏ bay sau lưng
+  const w = Math.sin(clock*5)*3, v = -Math.min(16,Math.abs(p.vx)*.07); for (const [c,e] of [[K,2.4],['#d83a48',0]]) fQ(c,-2,-25-e,-12+v-e,-23+w-e,-19+v-e,-15+w,-12+v,-15+w+e,-2,-19+e);
+  for (const [c,e] of [[K,2.2],[C,0]]){ fQ(c,-6-e,-25-e,6+e,-25-e,10+e,-5+e,-10-e,-5+e); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-9-e,-24+e); ctx.quadraticCurveTo(-12-e,-38-e,-4,-42-e*1.4); ctx.quadraticCurveTo(9+e,-41-e,9+e,-28); ctx.lineTo(8+e,-23+e); ctx.closePath(); ctx.fill(); }
+  fE('#070812',3.4,-30,5.4,6.4); if (two){ fE('#e8bfa4',4,-29.4,4.4,5.2); fQ('#2c1c24',-.6,-35.4,8,-34.6,7,-31.6,3,-33,.4,-27); fE('#1a1020',5.6,-29,.9,1.3); } else { fE('#ffe6b0',4.4,-30.4,1,1.7); fE('#ffe6b0',7.4,-30.4,.8,1.5); }
+  const kn = two && R.p > 0 ? -R.p*7 : 0; ctx.strokeStyle = K; ctx.lineWidth = 4; line(3,-19,11+kn*.3,-16+kn); if (!two || R.n < 1){ line(12,-15,12,-12); fR(K,8,-13,8.4,11); fR('#ffd27a',9.7,-11,5,7); } else { fR(K,-16,-9,8,9); fR(cold < .7 ? '#c8863a' : '#2a2230',-14.4,-7,4.8,5.4); }
+  if (two){ const u = (clock*.6)%1; ctx.globalAlpha = (1-u)*.4*(1-cold*.75); fE('#dfe8ff',13+u*12,-29-u*7,2+u*5); ctx.globalAlpha = 1; } ctx.restore(); }
+{ const o = drawHero; drawHero = (p,op) => WALK && p===player && state==='play' ? walker(p) : o(p,op); }
+function walkHouse(c,n,i){ const R = WALK, x = c*T, w = 6*T, y = 11*T, h = 128+(i%3)*22, k = R.off[i]||0, on = R.m===1 ? 1-k : 1; fR('#0a1026',x-3,y-h-3,w+6,h+3); fR(['#1c2650','#202a58','#1a2448'][i%3],x,y-h,w,h); fQ('#0a1026',x-20,y-h+4,x+w+20,y-h+4,x+w-30,y-h-58,x+30,y-h-58); fQ('#dfe8fb',x-15,y-h-2,x+w+15,y-h-2,x+w-27,y-h-52,x+27,y-h-52); fQ('#aebcdf',x-15,y-h-2,x+w+15,y-h-2,x+w+9,y-h-10,x-9,y-h-10);
+  for (let j=0;j<3;j++){ const X = x+22+j*72, Y = y-h+24; if (j===1){ fR('#0a1026',X,y-62,40,62); fR('#2c2444',X+3,y-59,34,59); continue; } fR('#0a1026',X-3,Y-3,52,50); fR('#141a38',X,Y,46,44); if (on > 0){ ctx.globalAlpha = on; fR('#f0b45c',X,Y,46,44); if (R.m===2 && k > 0){ ctx.globalAlpha = Math.min(1,k*3); fE('#2a1626',X+23,Y+20,8,9); fQ('#2a1626',X+8,Y+44,X+13,Y+28,X+33,Y+28,X+38,Y+44); ctx.globalAlpha = 1; const s = Math.max(0,(k-.35)/.65)*23; fR('#7a2c44',X,Y,s,44); fR('#7a2c44',X+46-s,Y,s,44); } ctx.globalAlpha = on*.5; if (!(R.m===2 && k > .9)) glowAt(X+23,Y+24,70,'#ffb45c',.4); ctx.globalAlpha = 1; } bR('#0a1026',X+21,Y,3,44); bR('#0a1026',X,Y+20,46,3); bR('#dfe8fb',X-4,Y+46,54,4); } }
+function walkHome(){ const R = WALK, F = WALK_F, D = WALK_DOOR, x = 87*T, w = 10*T, q = R.open ? smooth(Math.min(1,R.open*1.1)) : 0; fR('#090d20',x-4,F-216,w+8,216); fR('#2a2246',x,F-212,w,212); for (let i=0;i<9;i++) fR('#231c3c',x,F-24-i*24,w,2); fQ('#090d20',x-34,F-208,x+w+30,F-208,x+w-60,F-300,x+70,F-300); fQ('#dfe8fb',x-28,F-214,x+w+24,F-214,x+w-57,F-294,x+67,F-294);
+  const X = x+34, Y = F-150; fR('#090d20',X-4,Y-4,76,72); fR('#ffc468',X,Y,68,64); if (R.m===2){ // có người ngồi trong nhà, quay lưng ra cửa, không nhúc nhích
+    fQ('#2a1626',X+14,Y+64,X+17,Y+34,X+42,Y+34,X+46,Y+64); fE('#2a1626',X+28,Y+24,9,10); fR('#2a1626',X+10,Y+26,4,38); } bR('#090d20',X+32,Y,4,64); bR('#090d20',X,Y+30,68,4); bR('#dfe8fb',X-6,Y+68,80,5); glowAt(X+34,Y+30,120,'#ffb45c',.45);
+  fR('#090d20',D-30,F-104,60,104); if (q > 0){ const g = ctx.createLinearGradient(D-26,0,D+26,0); g.addColorStop(0,'#ffe9b8'); g.addColorStop(1,'#ffc870'); ctx.fillStyle = g; ctx.fillRect(D-26,F-100,52,100); ctx.globalAlpha = q*.35; fQ('#ffdc98',D-26,F,D+26,F,D+60,F+70,D-190,F+70); ctx.globalAlpha = 1; glowAt(D,F-50,240*q,'#ffcf80',.8*q); }
+  const dw = 52*(1-q*.8); fR('#7a3038',D+26-dw,F-100,dw,100); if (q < .5){ for (const yy of [-92,-46]) fR('#5c222c',D-19,F+yy,38,36); fE('#e0b45a',D-17,F-49,3.4); } if (R.m===2){ fR('#ffd890',D-26,F-2.4,52,2.4); for (let i=0;i<R.n;i++){ ctx.strokeStyle = '#f0ecf8'; ctx.lineWidth = 1.5; ctx.globalAlpha = .95-i/41*.35; const g = Math.floor(i/5), z = i%5, a = D-22+(g%3)*15, b = F-90+Math.floor(g/3)*14; if (z < 4) line(a+z*2.6,b,a+z*2.6+.5,b+9); else line(a-1.6,b+7,a+10,b+2); } ctx.globalAlpha = 1; }
+  if (R.p > 0) for (let i=0;i<3;i++){ ctx.globalAlpha = R.p*(.5-i*.13)*(1-R.n/60); ctx.strokeStyle = '#dfe8ff'; ctx.lineWidth = 2.4-i*.6; ctx.beginPath(); ctx.arc(D,F-60,14+(1-R.p)*60+i*14,0,7); ctx.stroke(); } ctx.globalAlpha = 1; }
+function walkKey(s,x,y,a,sub){ if (a <= 0) return; ctx.save(); ctx.globalAlpha = a*.85; const w = 24; bR('#0a1026',x-w/2-1.6,y-13.6,w+3.2,27.2); bR('#f4ecdc',x-w/2,y-12,w,24); bR('#141a38',x-w/2+1.6,y-10.4,w-3.2,20.8); uiText(s,x,y+5.4,14,700,'#f4ecdc','center',false); if (sub) uiText(sub,x,y+28,9.5,600,'#dfe8ff','center'); ctx.restore(); }
+function walkDraw(){ const R = WALK, p = player, px = p.x+11, y = p.y-34, x0 = Math.floor(camX/T), x1 = Math.ceil((camX+viewW)/T); WALK_H.forEach(([c,n],i)=>{ if ((c+7)*T > camX && (c-1)*T < camX+viewW) walkHouse(c,n,i); }); if (95*T > camX && 86*T < camX+viewW) walkHome();
+  // tuyết đọng trên mặt đất, tường gạch, hàng rào
+  const M = LEVELS[lvl].map; for (let x=Math.max(2,x0);x<=Math.min(97,x1);x++){ let r = 0; while (r < 13 && M[r][x]!=='#') r++; const X = x*T, Y = r*T; if (x===55||x===56) for (let v=r;v<11;v++){ fR('#3a2c4e',X,v*T,T,T); fR('#2c2140',X,v*T+18,T,2); fR('#2c2140',X+(v%2 ? 10 : 28),v*T,2,18); fR('#2c2140',X,v*T+38,T,2); } fR('#f0f5ff',X-1,Y-3,T+2,8); ctx.fillStyle = '#c4d2f0'; ctx.beginPath(); for (let u=0;u<=4;u++) ctx.lineTo(X+u*10,Y+5+Math.sin((x*4+u)*1.7)*2.2+2); ctx.lineTo(X+T,Y+3); ctx.lineTo(X,Y+3); ctx.fill(); }
+  for (const f of R.foot){ ctx.globalAlpha = R.m===1 ? Math.max(0,.6-f.t*.19) : .55; fE('#8c9ecb',f.x,f.y+1+f.s,4.6,1.7); } ctx.globalAlpha = 1;
+  // phím hiện mờ đúng lúc cần, làm được thì tắt
+  if (R.m===1 && !R.open){ const V = R.did, fd = k => V[k] = Math.min(1,(V[k]||0)+.03); if (R.moved > 90) fd('go'); if (px > 21.5*T) fd('up'); if (px > 42*T) fd('hold'); if (px > 57*T) fd('wall'); const A = k => Math.min(1,R.t*1.4)*(1-(V[k]||0)); const tk = touchUI ? ['◀','▶','▲'] : ['←','→','↑'];
+    if (A('go') > 0){ walkKey(tk[0],px-16,y,A('go')*.7); walkKey(tk[1],px+16,y,A('go')); } if (px > 13.5*T) walkKey(tk[2],px,y,A('up')*(px < 21.5*T ? 1 : 0)); if (px > 36*T && px < 42*T) walkKey(tk[2],px,y-8,A('hold'),'giữ lâu'); if (px > 51.5*T && px < 57*T) walkKey(tk[2],px,y-26,A('wall'),p.wall ? 'nhảy tiếp' : 'nhảy vào tường'); }
+  const near = clamp((90-Math.abs(px-WALK_DOOR))/40,0,1); if (!R.open && !R.end) walkKey('E',WALK_DOOR-58,WALK_F-78,near*(R.m===1 ? 1 : 1-(R.n/41)*.85)); }
+{ const o = drawPrompts; drawPrompts = () => { if (WALK){ walkDraw(); return; } o(); }; }
+{ const o = update; update = dt => { if (WALK && WALK.end) actPress = false; o(dt); if (WALK && state==='play' && player && !pauseOpen && !HUB.open) walkUpdate(dt); }; }
+{ const o = drawForeground; drawForeground = () => { if (!WALK) o(); }; }
+{ const o = drawManaHUD; drawManaHUD = (...a) => { if (!WALK && !ROOM) o(...a); }; } { const o = drawSet; drawSet = () => { if (!WALK) o(); }; } { const o = drawSkillHUD; drawSkillHUD = () => { if (!WALK) o(); }; }
+{ const o = updateChill; updateChill = dt => { if (WALK){ hudFade = 0; return; } o(dt); }; }
+{ const o = charmAura; charmAura = (...a) => { if (!WALK) o(...a); }; } { const o = charmLayer; charmLayer = (...a) => { if (!WALK) o(...a); }; }
+{ const o = pickMusic; pickMusic = () => WALK && state==='play' ? (WALK.m===2 ? [null,1] : [WALK.open ? 'nook' : 'story',1]) : o(); }
+{ const o = draw; draw = () => { o(); if (!WALK || state!=='play' || pauseOpen || HUB.open || devMenu) return; const R = WALK, W = innerWidth, H = innerHeight; ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0); if (R.m===1){ ctx.globalAlpha = .32; ctx.font = `400 10px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#dfe8ff'; ctx.fillText('v3.109',12,H-10); if (META.walked && !R.open){ ctx.globalAlpha = .6; ctx.textAlign = 'right'; ctx.font = `600 13px ${FONT}`; ctx.fillText(touchUI ? 'Bỏ qua ▶▶' : 'Esc: bỏ qua ▶▶',W-14,24); } }
+  const k = R.open ? cl01((R.open-1.9)/1.8) : R.end ? cl01((R.end-3)/3) : 0; if (k > 0){ ctx.globalAlpha = k; ctx.fillStyle = R.open ? '#ffe6b4' : '#030205'; ctx.fillRect(0,0,W,H); } if (R.t < 1.2){ ctx.globalAlpha = 1-R.t/1.2; ctx.fillStyle = '#050814'; ctx.fillRect(0,0,W,H); } ctx.restore(); }; }
+const walkSkip = () => WALK && WALK.m===1 && !WALK.open && META.walked && state==='play' && !pauseOpen && !devMenu;
+addEventListener('keydown',e=>{ if (e.code==='Escape' && !e.repeat && walkSkip()){ e.preventDefault(); e.stopImmediatePropagation(); walkEnd(); } },true);
+addEventListener('pointerdown',e=>{ if (walkSkip() && e.clientX > innerWidth-120 && e.clientY < 44){ e.preventDefault(); e.stopImmediatePropagation(); walkEnd(); } },true);
+{ const o = taleDev; taleDev = () => { const L = o(); L.splice(1,0,{label:'Màn tập đầu game (Đường Về)',act:()=>{ closeDev(); walkGo(1,()=>devGo(0,0)); }},{label:'Đường Về, lần thứ hai (Chương 6)',act:()=>{ closeDev(); walkGo(2,()=>devGo(0,0)); }}); return L; }; }
+FILM_FREE.add('black');
+{ const S = STORY.intro.find(p=>p.shots).shots, a = S.shift(); S.splice(1,0,cineShot('black',[0,0,1,0],[0,0,1,0],3,'',{}),a); }   // tên game, im lặng, rồi mới tới tiếng gõ
 
 requestAnimationFrame(loop);
 </script>
