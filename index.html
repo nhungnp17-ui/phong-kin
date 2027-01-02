@@ -2857,7 +2857,7 @@ function updateCoreBoss(dt){
   // nhiệt độ
   if (d.phase === 2 && d.heatRate){ if (!b.blast) b.heat = Math.min(100, b.heat + dt*d.heatRate); }
   else if (b.phase === 1) b.heat += (37 + Math.sin(b.t*.8)*.4 - b.heat)*Math.min(1, dt*2);
-  else if (b.phase === 2){ if (!b.blast) b.heat = Math.min(100, b.heat + dt*(b.jet ? 7.5 : 5)); }
+  else if (b.phase === 2){ if (!b.blast && !(b.exposed > 0)) b.heat = Math.min(100, b.heat + dt*(b.heat < 60 ? 4.5 : b.jet ? 2.6 : 2)); }   // v123: lên 60% nhanh để mở van được, từ 60% tới 100% chậm; lõi đang lộ thì nhiệt đứng yên
   else b.heat = 100;
   // lõi: lơ lửng; khi lộ ra thì hạ thấp, mở cửa chớp
   const wantY = b.exposed > 0 ? b.lowY : b.hy + Math.sin(b.t*1.3)*8;
