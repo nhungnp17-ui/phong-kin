@@ -4944,7 +4944,7 @@ function updateCam(dt, snap, center){
   }
   let tx = center ? px - viewW/2 : camX, ty = center ? py - viewH/2 : camY;
   if (boss && (boss.engaged || bossCS) && !boss.dead){   // khung đấu trường: giữ cả boss lẫn Bấc trong hình
-    const A = boss.arena; tx = (A.L+A.R)/2 - viewW/2; ty = (A.top + A.floor)/2 + 20 - viewH/2;
+    const A = boss.arena; tx = (A.L+A.R)/2 - viewW/2 + (px - (A.L+A.R)/2)*.14; ty = (A.top + A.floor)/2 + 20 - viewH/2;
     if (px - tx < mx*.5) tx = px - mx*.5; if (px - tx > viewW - mx*.5) tx = px - (viewW - mx*.5);
     tx = clamp(tx, 0, Math.max(0, RW - viewW)); ty = clamp(ty, 0, Math.max(0, RH - viewH));
     if (snap){ camX = tx; camY = ty; } else { const k = Math.min(1, dt*4); camX += (tx-camX)*k; camY += (ty-camY)*k; }
@@ -13495,6 +13495,22 @@ function hotBoss(){ const b = cboss; if (!b) return; const d = b.def, t = clock,
   for (const w of M.waves) hWave(w,t,F);
   for (const q of M.pistons){ if (q.mode==='track'){ bR('#120a14',q.x0*T,2*T-1,(q.x1-q.x0+1)*T,9); bR('#5a4250',q.x0*T,2*T,(q.x1-q.x0+1)*T,2.5); } hPiston({},{x:q.x,y:q.y,tx:q.x,st:q.st},t,F); }
   ctx.restore(); K.forEach(k=>M[k]=[]); try { o(); } finally { K.forEach((k,i)=>M[k]=keep[i]); } }; }
+
+// ===== CAMERA BÁM NHẸ (v119): luôn trôi theo Bấc, nhìn trước một chút về hướng đang chạy, không nảy theo từng cú nhảy =====
+const CAMF = {vx:0, vy:0, s:0, ref:null, lead:.5, smX:.3, smY:.38};
+function camDamp(cur, to, v, sm, dt){ const w = 2/sm, x = w*dt, e = 1/(1+x+.48*x*x+.235*x*x*x), d = cur-to, q = (v+w*d)*dt; return [to+(d+q)*e, (v-w*q)*e]; }
+function camGoal(){ const p = player, px = p.x+11, py = p.y+17, C = CAMF; if (C.ref===null || p.ground || p.wall || p.swim) C.ref = py;
+  let r = C.ref; if (py < r-2.3*T) r = py+2.3*T; else if (py > r+.4*T) r = C.ref = py;   // nhảy thường thì khung đứng yên; bay cao hoặc rơi mới đi theo
+  const fall = !p.ground && !p.wall && p.vy > 380 ? Math.min(70,(p.vy-380)*.2) : 0;
+  return [clamp(px+clamp(C.s*C.lead,-viewW*.15,viewW*.15)-viewW/2,0,Math.max(0,RW-viewW)), clamp(r+fall-viewH*.57,0,Math.max(0,RH-viewH))]; }
+{ const o = updateCam; updateCam = (dt,snap,center) => { const C = CAMF;
+  const own = !player || WALK || itemGet || leverAct || (boss && (boss.engaged || bossCS) && !boss.dead) || (mboss && mboss.engaged && !mboss.dead) || (cboss && cboss.engaged && (!cboss.dead || cboss.dieT < 3.5));
+  if (own || (snap && !center)){ if (own){ C.vx = C.vy = C.s = 0; C.ref = null; } return o(dt,snap,center); }   // cảnh có máy quay riêng thì giữ nguyên
+  if (snap){ C.vx = C.vy = C.s = 0; C.ref = null; o(dt,snap,center); const g = camGoal(); camX = g[0]; camY = g[1]; return; }
+  if (!(dt > 0)) return; C.s += (player.vx-C.s)*Math.min(1,dt*2.4); const g = camGoal();
+  [camX,C.vx] = camDamp(camX,g[0],C.vx,C.smX,dt); [camY,C.vy] = camDamp(camY,g[1],C.vy,C.smY,dt);
+  const px = player.x+11, py = player.y+17, k = Math.min(1,dt*9), k2 = Math.min(1,dt*15), fx = clamp(camX,px-viewW*.76,px-viewW*.24), fy = clamp(camY,py-viewH*.8,py-viewH*.2); camX += (fx-camX)*k; camY += (fy-camY)*k2;   // lướt, rơi nhanh: không để Bấc ra sát mép
+  camX = clamp(camX,0,Math.max(0,RW-viewW)); camY = clamp(camY,0,Math.max(0,RH-viewH)); }; }
 
 requestAnimationFrame(loop);
 </script>
