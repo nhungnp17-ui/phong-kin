@@ -2414,7 +2414,7 @@ const BH_PAT = {
   spiral: (x,y,A,ph,th)=>{ const arms = 2 + (ph>=3 ? 1 : 0), dir = Math.random()<.5 ? 1 : -1; bhEmit(2.2 + ph*.3, .1, (e)=>{ for (let k=0;k<arms;k++){ const a = e.t*2.6*dir + k*Math.PI*2/arms; bhShot({x, y, vx:Math.cos(a)*170, vy:Math.sin(a)*170, kind:th}); } }); },
   aimed:  (x,y,A,ph,th)=>{ bhEmit(1.4, .35 - ph*.05, ()=>bhAim(x, y, 3 + (ph>=2 ? 2 : 0), .2, 300 + ph*30, {kind:th, r:6})); },
   rain:   (x,y,A,ph,th)=>{ const W = A.R - A.L, gapW = 3.2*T - ph*.3*T; bhEmit(2.4, Math.max(.45, .6 - ph*.05), (e)=>{ const gx = A.L + T + Math.random()*(W - gapW - 2*T); for (let xx = A.L + 18; xx < A.R - 10; xx += 34){ if (xx > gx && xx < gx + gapW) continue; bhShot({x:xx, y:bhOpenY(xx, A.top), vx:0, vy:150 + ph*25, kind:th, tell:.45}); } }); },
-  wall:   (x,y,A,ph,th)=>{ const from = Math.random()<.5 ? -1 : 1, gy = A.floor - (1 + Math.floor(Math.random()*3))*T*1.2; bhEmit(1.6 + ph*.4, .8, ()=>{ const g = A.floor - (1 + Math.floor(Math.random()*3))*T*1.1; for (let yy = A.floor - 12; yy > A.top + 20; yy -= 30){ if (Math.abs(yy - g) < 46) continue; bhShot({x:from<0 ? A.L + 10 : A.R - 10, y:yy, vx:-from*(190 + ph*20), vy:0, kind:th, tell:.5}); } }); },
+  wall:   (x,y,A,ph,th)=>{ const from = Math.random()<.5 ? -1 : 1, gy = A.floor - (1 + Math.floor(Math.random()*3))*T*1.2; bhEmit(1.6 + ph*.4, .8, ()=>{ const g = A.floor - (1 + Math.floor(Math.random()*3))*T*1.1; for (let yy = A.floor - 12; yy > A.top + 20; yy -= 30){ if (Math.abs(yy - g) < (bhSoft() ? 62 : 46)) continue; bhShot({x:from<0 ? A.L + 10 : A.R - 10, y:yy, vx:-from*(190 + ph*20), vy:0, kind:th, tell:.5}); } }); },
   flower: (x,y,A,ph,th)=>{ for (const c of [1, -1]) bhRing(x, y, 10 + ph*2, 140, {gap:0, shot:{kind:th, curve:c*(1.1 + ph*.2), life:4}}); },
   cross:  (x,y,A,ph,th)=>{ bhEmit(2.0 + ph*.3, .16, (e)=>{ const a0 = e.t*1.4; for (let k=0;k<4;k++){ const a = a0 + k*Math.PI/2; bhShot({x, y, vx:Math.cos(a)*230, vy:Math.sin(a)*230, kind:th, r:8}); } }); },
   burst:  (x,y,A,ph,th)=>{ for (let i=0;i<3 + ph;i++){ const bx = A.L + T + Math.random()*(A.R - A.L - 2*T), by = A.top + T + Math.random()*(A.floor - A.top - 3*T); bhShot({x:bx, y:by, vx:0, vy:0, kind:'mine', tell:1.0, life:1.25, r:10, mine:{n:8 + ph*2, sp:150 + ph*15, th}}); } },
@@ -2438,7 +2438,7 @@ function bhTick(b, dt, A, pats, th, quiet){
     if (!u.dead && props.length) propBlock(u);
     const du = Math.hypot(u.x - px, u.y - py);
     if (!u.dead && p.umb && du < u.r + 28 && (u.y < py + 10)){ u.dead = true; sparks(u.x, u.y, 4, 160, .25); if (Math.random() < .3) SFX.play('tick'); continue; }
-    if (!u.dead && du < u.r + 9 && p.dashT<=0 && p.invT<=0){ u.dead = true; if (u.kind==='spore') infect(); hurtPlayer(1, u.x); }
+    if (!u.dead && du < u.r + (bhSoft() ? BHS.hit : 9) && p.dashT<=0 && p.invT<=0){ u.dead = true; if (bhSoft() && !dev.god) for (const q of bhB) if (q!==u && q.t > q.tell && Math.hypot(q.x - px, q.y - py) < BHS.clear){ q.dead = true; sparks(q.x, q.y, 2, 90, .25); } if (u.kind==='spore') infect(); hurtPlayer(1, u.x); }
     else if (!u.dead && !u.grazed && du < u.r + 30){ u.grazed = true; mana = Math.min(MANA_MAX, mana + 2); bhGraze++; if (bhGrazeT <= 0){ bhGrazeT = .6; popups.push({x:px, y:py - 34, text:'sượt! +mực', life:.6}); } }
   }
   bhB = bhB.filter(u=>!u.dead); if (bhB.length > 420) bhB.splice(0, bhB.length - 420);
@@ -13550,7 +13550,7 @@ function camGoal(){ const p = player, px = p.x+11, py = p.y+17, C = CAMF; if (C.
 // ===== MƯA ĐẠN ĐỌC ĐƯỢC (v120): khe sau gần khe trước, vệt sáng chỉ chỗ an toàn, cột hơi phụt đúng lúc =====
 let bhL = [];
 const RAINB = {tell:.8, step:[.9,2.6], seen:.5};
-BH_PAT.rain = (x,y,A,ph,th) => { const W = A.R-A.L, gapW = 3.2*T-ph*.3*T, lo = A.L+T, hi = A.R-T-gapW, every = Math.max(.45,.6-ph*.05), v = 150+ph*25; bhL = [];
+BH_PAT.rain = (x,y,A,ph,th) => { const W = A.R-A.L, gapW = bhSoft() ? 3.3*T-ph*.1*T : 3.2*T-ph*.3*T, lo = A.L+T, hi = A.R-T-gapW, every = bhSoft() ? .74-ph*.04 : Math.max(.45,.6-ph*.05), v = bhSoft() ? 140+ph*15 : 150+ph*25; bhL = [];
   let g = clamp(player.x+11-gapW/2+(Math.random()-.5)*4*T,lo,hi), dir = Math.random()<.5 ? -1 : 1;
   bhEmit(2.4,every,()=>{ if (bhL.length){ if (Math.random()<.4) dir = -dir; const d = (RAINB.step[0]+Math.random()*(RAINB.step[1]-(ph>=3 ? .5 : 0)-RAINB.step[0]))*T; if (g+dir*d < lo || g+dir*d > hi) dir = -dir; g = clamp(g+dir*d,lo,hi); }
     bhL.push({x:g,w:gapW,t:0,v,y:bhOpenY(g+gapW/2,A.top),F:A.floor});
@@ -13609,6 +13609,14 @@ PAUSE_ITEMS.splice(PAUSE_ITEMS.indexOf('help'),0,'keys');
 { const o = wrapText; wrapText = (s,w) => o(KB_ON ? keySub(tr(String(s ?? ''))) : s,w); }
 for (const s of ['Lướt vào cầu nhiệt Q để bật ngược nó vào BIA KÍNH. Vỡ bia → cửa mở.','Phóng to (F)','Cả cây (F)','Zoom in (F)','Whole tree (F)','Tẩy lại (R)','Thử ngay (T)','Đổi (E)','Cho không (G)','Thử lại (R)','Chạy đua (R)','Chơi mới  (N)','N: chơi mới','X: dừng  ·  C: đổi','Q / E đổi trang','Kéo, lăn chuột · Q / E đổi trang','A, T, G và X','4 loại: A, T, G, X (20 là số loại axit amin)','Đơn phân: nuclêôtit (A, T, G, X)','A nhảy · B/RB lướt · X/RT ném lọ · Y tương tác · LB đổi lọ · LT kính lúp','Tay cầm: A nhảy · B lướt · X ném · Y tương tác · LB đổi lọ · Start tạm dừng','🎮 A nhảy · B lướt · X ném · Y tương tác · Start tạm dừng','A nhảy   ·   B lướt   ·   X ném   ·   Y tương tác']){ KB_RAW.add(s); const v = EN_D.get(s); if (v) KB_RAW.add(v); }
 ['G','B','Y'].forEach((k,i)=>SLK[i] = KL(k));
+
+// ===== MƯA ĐẠN NHẸ TAY HƠN (v122): ít đạn, bay chậm, nghỉ lâu hơn. Máy Vẽ (màn chạy trốn) giữ nguyên =====
+const BHS = {n:.74, v:.84, every:1.3, rest:1.4, hit:6, clear:150};
+const bhSoft = () => bhOwner && bhOwner !== chase;
+{ const o = bhRing; bhRing = (x,y,n,sp,q) => o(x,y,bhSoft() ? Math.max(6,Math.round(n*BHS.n)) : n,sp,q); }
+{ const o = bhShot; bhShot = q => { if (bhSoft() && !q.rain){ q.vx *= BHS.v; q.vy *= BHS.v; if (q.life) q.life /= BHS.v; if (q.curve) q.curve *= BHS.v; } o(q); }; }
+{ const o = bhEmit; bhEmit = (dur,every,fn) => o(dur,bhSoft() && every < .4 ? every*BHS.every : every,fn); }
+{ const o = bhTick; bhTick = (b,dt,A,pats,th,quiet) => { if (b!==chase && b.bhSoft==null){ b.bhSoft = 1; b.bhRate = (b.bhRate||1)*BHS.rest; } o(b,dt,A,pats,th,quiet); }; }
 
 requestAnimationFrame(loop);
 </script>
